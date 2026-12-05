@@ -1,4 +1,4 @@
-u<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -295,10 +295,10 @@ u<!DOCTYPE html>
         .btn.btn-icon,
         .btn-icon-box,
         .action-btn-icon,
-        .btn:has(> svg:only-child),
-        .btn:has(> .icon-svg:only-child),
-        .btn-sm:has(> svg:only-child),
-        .btn-sm:has(> .icon-svg:only-child) {
+        td .btn:has(> svg:only-child),
+        td .btn:has(> .icon-svg:only-child),
+        td .btn-sm:has(> svg:only-child),
+        td .btn-sm:has(> .icon-svg:only-child) {
             width: 28px !important;
             height: 28px !important;
             min-width: 28px !important;
@@ -1073,10 +1073,10 @@ u<!DOCTYPE html>
         .btn-icon svg,
         .btn.btn-icon .icon-svg,
         .btn.btn-icon svg,
-        .btn:has(> svg:only-child) svg,
-        .btn:has(> svg:only-child) .icon-svg,
-        .btn:has(> .icon-svg:only-child) svg,
-        .btn:has(> .icon-svg:only-child) .icon-svg {
+        td .btn:has(> svg:only-child) svg,
+        td .btn:has(> svg:only-child) .icon-svg,
+        td .btn:has(> .icon-svg:only-child) svg,
+        td .btn:has(> .icon-svg:only-child) .icon-svg {
             margin: 0 !important;
             padding: 0 !important;
             width: 14px !important;
@@ -2201,23 +2201,28 @@ u<!DOCTYPE html>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Password</label>
-                    <input type="password" id="main-login-password" class="form-input" placeholder="••••••••" value="admin123" onkeydown="if(event.key==='Enter') doMainLogin()">
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="main-login-password" class="form-input" style="padding-right: 40px;" placeholder="••••••••" value="admin123" onkeydown="if(event.key==='Enter') doMainLogin()">
+                        <button type="button" id="toggle-login-pw-btn" onclick="toggleLoginPassword()" title="Show password" aria-label="Toggle password visibility" style="position: absolute; right: 8px; background: transparent; border: none; color: var(--pg-text-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 4px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
                 </div>
                 
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <button type="button" class="btn" style="padding: 4px 10px; font-size: 11px; border: 1px dashed var(--pg-blue-500); background: #eff6ff; color: var(--pg-blue-600);" onclick="fillDemoAdmin()">
-                        <svg class="icon-svg" style="width:12px;height:12px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                        Fill Default Admin
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px;">
+                    <button type="button" class="btn" style="padding: 5px 11px; font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px dashed var(--pg-blue-500); background: #eff6ff; color: var(--pg-blue-600); border-radius: 7px;" onclick="fillDemoAdmin()">
+                        <svg class="icon-svg" style="width:12px;height:12px;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span>Fill Default Admin</span>
                     </button>
-                    <span style="font-size: 11px; color: var(--pg-text-muted);">Default: admin / admin123</span>
+                    <span style="font-size: 11px; color: var(--pg-text-muted); white-space: nowrap;">Default: admin / admin123</span>
                 </div>
 
                 <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 10px; font-size: 14px; font-weight: 600;" onclick="doMainLogin()">Sign In to ProCloud</button>
             </div>
 
             <!-- Provisioning Notice (Enterprise Governance) -->
-            <div style="margin-top: 18px; padding: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; display: flex; align-items: flex-start; gap: 8px;">
-                <svg style="width: 16px; height: 16px; color: #2563eb; flex-shrink: 0; margin-top: 1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div style="margin-top: 18px; padding: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; display: flex; align-items: flex-start; gap: 9px;">
+                <svg width="16" height="16" style="width: 16px; height: 16px; color: #2563eb; flex-shrink: 0; margin-top: 1px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <div style="font-size: 11px; color: #1e40af; line-height: 1.45;">
                     <strong>Enterprise Sovereign Cloud:</strong> Public registration is disabled. Tenant organizations and administrator accounts are strictly provisioned by a Super Administrator.
                 </div>
@@ -10319,7 +10324,7 @@ spec:
             return res;
         }
 
-        function showAuthScreen(errorMsg = '') {
+        function showAuthScreen(errorMsg = '', variant = 'error') {
             if (pollTimer) {
                 clearInterval(pollTimer);
                 pollTimer = null;
@@ -10336,10 +10341,31 @@ spec:
             if (errBanner) {
                 if (errorMsg) {
                     errBanner.innerText = errorMsg;
+                    if (variant === 'info') {
+                        errBanner.style.background = '#eff6ff';
+                        errBanner.style.borderColor = '#bfdbfe';
+                        errBanner.style.color = '#1d4ed8';
+                    } else {
+                        errBanner.style.background = '#fff1f2';
+                        errBanner.style.borderColor = '#fecdd3';
+                        errBanner.style.color = '#e11d48';
+                    }
                     errBanner.style.display = 'block';
                 } else {
                     errBanner.style.display = 'none';
                 }
+            }
+        }
+
+        function toggleLoginPassword() {
+            const inp = document.getElementById('main-login-password');
+            const btn = document.getElementById('toggle-login-pw-btn');
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.title = show ? 'Hide password' : 'Show password';
+                btn.style.color = show ? 'var(--pg-blue-600)' : 'var(--pg-text-muted)';
             }
         }
 
@@ -10454,7 +10480,7 @@ spec:
         }
 
         function logout() {
-            showAuthScreen('You have been signed out.');
+            showAuthScreen('You have been signed out.', 'info');
         }
 
         async function checkSession() {
