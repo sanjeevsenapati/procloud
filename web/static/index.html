@@ -652,10 +652,26 @@
             color: var(--pg-blue-600);
             border: 1px solid var(--pg-border);
         }
+        #tab-containers .pg-table th,
+        #tab-containers .pg-table td {
+            padding: 10px 10px;
+        }
+        #tab-containers .pg-table th:first-child,
+        #tab-containers .pg-table td:first-child {
+            padding-left: 16px;
+        }
+        #tab-containers .pg-table th:last-child,
+        #tab-containers .pg-table td:last-child {
+            padding-right: 16px;
+        }
+
         .pill-tag {
             display: inline-flex;
             align-items: center;
             gap: 3px;
+            max-width: 185px;
+            overflow: hidden;
+            text-overflow: ellipsis;
             padding: 1px 6px;
             font-size: 10px;
             font-weight: 600;
