@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+u<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -1310,7 +1310,7 @@
         }
 
         /* Per-Container, Per-Pod & Per-LoadBalancer Details Pages */
-        .cd-header-card, .pd-header-card, .lbd-header-card, .imgd-header-card, .vold-header-card, .netd-header-card {
+        .cd-header-card, .pd-header-card, .lbd-header-card, .imgd-header-card, .vold-header-card, .netd-header-card, .gitd-header-card, .dbd-header-card {
             background: var(--pg-card);
             border: 1px solid var(--pg-border);
             border-radius: 12px;
@@ -1323,7 +1323,7 @@
             flex-wrap: wrap;
             gap: 16px;
         }
-        .cd-subnav, .pd-subnav, .lbd-subnav, .dep-subnav, .imgd-subnav, .vold-subnav, .netd-subnav {
+        .cd-subnav, .pd-subnav, .lbd-subnav, .dep-subnav, .imgd-subnav, .vold-subnav, .netd-subnav, .gitd-subnav, .dbd-subnav {
             display: flex;
             gap: 6px;
             border-bottom: 1px solid var(--pg-border);
@@ -1331,7 +1331,7 @@
             overflow-x: auto;
             white-space: nowrap;
         }
-        .cd-subnav-tab, .pd-subnav-tab, .lbd-subnav-tab, .dep-subnav-tab, .imgd-subnav-tab, .vold-subnav-tab, .netd-subnav-tab {
+        .cd-subnav-tab, .pd-subnav-tab, .lbd-subnav-tab, .dep-subnav-tab, .imgd-subnav-tab, .vold-subnav-tab, .netd-subnav-tab, .gitd-subnav-tab, .dbd-subnav-tab {
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -1344,21 +1344,21 @@
             transition: all 0.15s ease;
             text-decoration: none;
         }
-        .cd-subnav-tab:hover, .pd-subnav-tab:hover, .lbd-subnav-tab:hover, .dep-subnav-tab:hover, .imgd-subnav-tab:hover, .vold-subnav-tab:hover, .netd-subnav-tab:hover {
+        .cd-subnav-tab:hover, .pd-subnav-tab:hover, .lbd-subnav-tab:hover, .dep-subnav-tab:hover, .imgd-subnav-tab:hover, .vold-subnav-tab:hover, .netd-subnav-tab:hover, .gitd-subnav-tab:hover, .dbd-subnav-tab:hover {
             color: var(--pg-blue-600);
             background: #f0f6ff;
             border-radius: 6px 6px 0 0;
         }
-        .cd-subnav-tab.active, .pd-subnav-tab.active, .lbd-subnav-tab.active, .dep-subnav-tab.active, .imgd-subnav-tab.active, .vold-subnav-tab.active, .netd-subnav-tab.active {
+        .cd-subnav-tab.active, .pd-subnav-tab.active, .lbd-subnav-tab.active, .dep-subnav-tab.active, .imgd-subnav-tab.active, .vold-subnav-tab.active, .netd-subnav-tab.active, .gitd-subnav-tab.active, .dbd-subnav-tab.active {
             color: var(--pg-blue-600);
             border-bottom-color: var(--pg-blue-600);
             background: #eff6ff;
             border-radius: 6px 6px 0 0;
         }
-        .cd-subcontent, .pd-subcontent, .lbd-subcontent, .dep-subcontent, .imgd-subcontent, .vold-subcontent, .netd-subcontent {
+        .cd-subcontent, .pd-subcontent, .lbd-subcontent, .dep-subcontent, .imgd-subcontent, .vold-subcontent, .netd-subcontent, .gitd-subcontent, .dbd-subcontent {
             display: none;
         }
-        .cd-subcontent.active, .pd-subcontent.active, .lbd-subcontent.active, .dep-subcontent.active, .imgd-subcontent.active, .vold-subcontent.active, .netd-subcontent.active {
+        .cd-subcontent.active, .pd-subcontent.active, .lbd-subcontent.active, .dep-subcontent.active, .imgd-subcontent.active, .vold-subcontent.active, .netd-subcontent.active, .gitd-subcontent.active, .dbd-subcontent.active {
             display: block;
         }
 
@@ -2329,6 +2329,11 @@
                 <div class="sidebar-category-header">
                     <span class="sidebar-section-title">Build &amp; CI/CD</span>
                 </div>
+                <a class="sidebar-item" onclick="switchTab('git')" data-tab="git" data-tooltip="Git Service (ProGit)">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                    <span class="sidebar-label">Git Service (ProGit)</span>
+                    <span class="sidebar-badge pill-blue" id="tab-badge-git">0</span>
+                </a>
                 <a class="sidebar-item" onclick="switchTab('workflow')" data-tab="workflow" data-tooltip="Build & Deploy">
                     <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M18 6a9 9 0 0 1-9 9"/><path d="M18 15v3"/><path d="m21 15-3 3-3-3"/><path d="M6 9v12"/></svg>
                     <span class="sidebar-label">Build &amp; Deploy</span>
@@ -2364,6 +2369,11 @@
                 <div class="sidebar-category-header">
                     <span class="sidebar-section-title">Storage &amp; Security</span>
                 </div>
+                <a class="sidebar-item" onclick="switchTab('dbaas')" data-tab="dbaas" data-tooltip="Databases (DBaaS)">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/><circle cx="17" cy="17" r="1"/></svg>
+                    <span class="sidebar-label">Databases (DBaaS)</span>
+                    <span class="sidebar-badge pill-blue" id="tab-badge-dbaas">0</span>
+                </a>
                 <a class="sidebar-item" onclick="switchTab('volumes')" data-tab="volumes" data-tooltip="Volumes">
                     <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                     <span class="sidebar-label">Volumes</span>
@@ -2680,6 +2690,10 @@
                             </div>
                         </div>
                         <div style="display: flex; gap: 8px; align-items: center;">
+                            <button class="btn btn-sm btn-outline-primary" onclick="switchTab('git')">
+                                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                                <span>Open Git Service</span>
+                            </button>
                             <button id="progit-launch-btn" class="btn btn-sm btn-primary rbac-write-only" onclick="launchProGitOSS()">
                                 <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                                 <span>Launch ProGit</span>
@@ -5278,6 +5292,599 @@
             </div>
         </div>
 
+        <!-- 6a-5. PROGIT GIT SERVICE (GaaS) TAB -->
+        <div id="tab-git" class="tab-content">
+            <!-- ProGit Engine Banner -->
+            <div class="card" style="margin-bottom: 20px; border-left: 4px solid var(--pg-blue-600); background: linear-gradient(180deg, rgba(239, 246, 255, 0.7) 0%, rgba(255, 255, 255, 1) 100%); padding: 16px 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:14px;">
+                        <div style="width:42px; height:42px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:var(--pg-blue-600); display:flex; align-items:center; justify-content:center;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                        </div>
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span style="font-size:16px; font-weight:800; color:var(--pg-text);">ProGit Git Service</span>
+                                <span id="git-engine-status-pill" class="pill pill-emerald">NATIVE ENGINE ONLINE</span>
+                                <span id="git-oss-runtime-pill" class="pill pill-slate">ProGit OSS: Checking...</span>
+                            </div>
+                            <div style="font-size:12px; color:var(--pg-text-secondary); margin-top:3px;">
+                                Sovereign Git hosting, Smart HTTP <code>/git/</code> clone &amp; push, branch explorer, access tokens, and automatic CI/CD Build &amp; Deploy pipelines.
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <button class="btn btn-sm" onclick="openGitTokensModal()">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                            <span>Access Tokens (PAT)</span>
+                        </button>
+                        <button id="git-oss-launch-btn" class="btn btn-sm rbac-write-only" onclick="launchProGitOSSFromGitTab()">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Launch ProGit OSS Container</span>
+                        </button>
+                        <a id="git-oss-web-btn" href="http://localhost:3000" target="_blank" class="btn btn-sm" style="display:none; text-decoration:none;">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            <span>ProGit OSS UI</span>
+                        </a>
+                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="openModal('create-git-repo-modal')">+ New Git Repository</button>
+                    </div>
+                </div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(226,232,240,0.8); display:flex; gap:18px; flex-wrap:wrap; font-size:12px;">
+                    <div><strong style="color:var(--pg-text-secondary);">Smart HTTP Endpoint:</strong> <code id="git-smart-http-base" style="background:rgba(0,0,0,0.04); padding:2px 6px; border-radius:4px; color:var(--pg-blue-600);">http://localhost:8080/git</code></div>
+                    <div><strong style="color:var(--pg-text-secondary);">ProGit Project:</strong> <a href="https://github.com/sanjeevsenapati/progit/" target="_blank" style="color:var(--pg-blue-600); font-weight:600; text-decoration:none;">github.com/sanjeevsenapati/progit</a></div>
+                    <div><strong style="color:var(--pg-text-secondary);">Webhook Ingest:</strong> <code id="git-webhook-ingest-url" style="background:rgba(0,0,0,0.04); padding:2px 6px; border-radius:4px;">/api/v1/webhooks/progit</code></div>
+                    <div><strong style="color:var(--pg-text-secondary);">Bare Repo Store:</strong> <code id="git-storage-dir-lbl" style="background:rgba(0,0,0,0.04); padding:2px 6px; border-radius:4px;">./progit-repos</code></div>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:16px; margin-bottom:20px;">
+                <div class="pg-stat-card">
+                    <div class="stat-label">Repositories</div>
+                    <div class="stat-number" style="color:var(--pg-blue-600);" id="stat-git-repos-total">0</div>
+                    <div class="stat-hint">Hosted ProGit bare repos</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Total Commits</div>
+                    <div class="stat-number" style="color:var(--pg-purple);" id="stat-git-commits-total">0</div>
+                    <div class="stat-hint">Verified Git history objects</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Active Branches</div>
+                    <div class="stat-number" style="color:var(--pg-emerald);" id="stat-git-branches-total">0</div>
+                    <div class="stat-hint">Across all repositories</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Auto-Deploy CI/CD</div>
+                    <div class="stat-number" style="color:var(--pg-amber);" id="stat-git-autodeploy-total">0</div>
+                    <div class="stat-hint">Repos wired to Build &amp; Deploy</div>
+                </div>
+            </div>
+
+            <!-- Repositories Table -->
+            <div class="pg-box">
+                <div class="pg-box-header">
+                    <div class="pg-box-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                        <span>Hosted Git Repositories</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <div style="position:relative; display:inline-flex; align-items:center;">
+                            <svg class="icon-svg" style="position:absolute; left:8px; width:13px; height:13px; color:var(--pg-text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="git-search-input" class="form-input form-input-sm" style="width:220px; padding-left:26px;" placeholder="Filter repos (name, owner, tag)..." oninput="filterAndRenderGitRepos()">
+                        </div>
+                        <select id="git-visibility-filter" class="form-input form-input-sm" style="width:auto;" onchange="filterAndRenderGitRepos()">
+                            <option value="">All Visibility</option>
+                            <option value="private">Private</option>
+                            <option value="internal">Internal</option>
+                            <option value="public">Public</option>
+                        </select>
+                        <button class="btn btn-sm" onclick="fetchGitServiceData()">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="pg-table">
+                        <thead>
+                            <tr>
+                                <th>Repository</th>
+                                <th>Visibility</th>
+                                <th>Default Branch</th>
+                                <th>Stats</th>
+                                <th>CI/CD Integration</th>
+                                <th>Clone URL</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="git-repos-table-body">
+                            <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--pg-text-muted);">Loading Git repositories...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6a-6. DEDICATED GIT REPOSITORY DETAILS PAGE -->
+        <div id="tab-git-details" class="tab-content">
+            <div class="gitd-header-card cd-header-card">
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <button class="btn btn-sm" onclick="switchTab('git')">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        <span>Back to Git Service</span>
+                    </button>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <svg class="icon-svg icon-svg-lg" style="color:var(--pg-blue-600); width:28px; height:28px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h2 id="gitd-title-fullname" style="font-size:19px; font-weight:800; margin:0; color:var(--pg-text);">owner/repo</h2>
+                                <span id="gitd-visibility-pill" class="pill pill-slate">private</span>
+                                <span id="gitd-branch-pill" class="pill pill-blue">main</span>
+                                <span id="gitd-autodeploy-pill" class="pill pill-emerald" style="display:none;">AUTO-DEPLOY ON PUSH</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:5px; font-size:12px; color:var(--pg-text-muted); flex-wrap:wrap;">
+                                <span>Clone URL: <code id="gitd-clone-url-lbl" style="font-size:11px; color:var(--pg-blue-600); font-weight:700;">-</code></span>
+                                <button class="btn btn-xs" onclick="copyCurrentGitCloneURL()">Copy</button>
+                                <span>•</span>
+                                <span id="gitd-stats-summary">0 commits • 0 branches</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm rbac-write-only" id="gitd-deploy-btn" onclick="deployCurrentGitRepo()">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+                        <span>Build &amp; Deploy</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-rose rbac-write-only" onclick="deleteCurrentGitRepo()">Delete Repository</button>
+                </div>
+            </div>
+
+            <!-- Subnav Tabs -->
+            <div class="gitd-subnav cd-subnav">
+                <div class="gitd-subnav-tab cd-subnav-tab active" data-gitsubtab="code" onclick="switchGitSubTab('code')">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <span>Code &amp; Files</span>
+                </div>
+                <div class="gitd-subnav-tab cd-subnav-tab" data-gitsubtab="commits" onclick="switchGitSubTab('commits')">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/></svg>
+                    <span>Commits &amp; Branches</span>
+                </div>
+                <div class="gitd-subnav-tab cd-subnav-tab" data-gitsubtab="webhooks" onclick="switchGitSubTab('webhooks')">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg>
+                    <span>Webhooks &amp; Push CLI</span>
+                </div>
+                <div class="gitd-subnav-tab cd-subnav-tab" data-gitsubtab="settings" onclick="switchGitSubTab('settings')">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings &amp; Tags</span>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 1: CODE & FILES -->
+            <div id="gitd-tab-code" class="gitd-subcontent cd-subcontent active">
+                <div class="pg-box" style="margin-bottom:20px;">
+                    <div class="pg-box-header">
+                        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <select id="gitd-branch-select" class="form-input form-input-sm" style="width:auto; min-width:140px;" onchange="onGitBranchChange(this.value)"></select>
+                            <div id="gitd-path-breadcrumb" style="font-size:12px; font-weight:600; color:var(--pg-text-secondary);">/</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-sm btn-primary rbac-write-only" onclick="openCommitGitFileModal()">+ New / Commit File</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="pg-table" style="font-size:13px;">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Object SHA</th>
+                                    <th>Size</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gitd-tree-tbody">
+                                <tr><td colspan="5" style="text-align:center; padding:24px; color:var(--pg-text-muted);">Loading tree...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Inline File Viewer -->
+                <div class="pg-box" id="gitd-file-viewer-box" style="display:none;">
+                    <div class="pg-box-header">
+                        <div class="pg-box-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg>
+                            <span id="gitd-viewer-filepath">README.md</span>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn btn-sm rbac-write-only" onclick="editCurrentGitFile()">Edit &amp; Commit</button>
+                            <button class="btn btn-sm" onclick="copyText(document.getElementById('gitd-viewer-code').innerText, 'File Content')">Copy</button>
+                        </div>
+                    </div>
+                    <div style="padding:16px; background:#0f172a; border-radius:0 0 8px 8px;">
+                        <pre id="gitd-viewer-code" style="margin:0; color:#e2e8f0; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-x:auto; max-height:480px;"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: COMMITS & BRANCHES -->
+            <div id="gitd-tab-commits" class="gitd-subcontent cd-subcontent">
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="pg-box">
+                            <div class="pg-box-header">
+                                <div class="pg-box-title"><span>Commit History</span></div>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table class="pg-table" style="font-size:12px;">
+                                    <thead><tr><th>SHA</th><th>Commit Message</th><th>Author</th><th>When</th></tr></thead>
+                                    <tbody id="gitd-commits-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="pg-box">
+                            <div class="pg-box-header">
+                                <div class="pg-box-title"><span>Branches</span></div>
+                            </div>
+                            <div style="padding:14px;">
+                                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                                    <input type="text" id="gitd-new-branch-name" class="form-input form-input-sm" placeholder="feature/my-branch">
+                                    <button class="btn btn-sm btn-primary rbac-write-only" onclick="createGitBranchFromUI()">Create Branch</button>
+                                </div>
+                                <table class="pg-table" style="font-size:12px;">
+                                    <thead><tr><th>Branch</th><th>Head</th><th style="text-align:right;">Action</th></tr></thead>
+                                    <tbody id="gitd-branches-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: WEBHOOKS & PUSH CLI -->
+            <div id="gitd-tab-webhooks" class="gitd-subcontent cd-subcontent">
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="pg-box">
+                            <div class="pg-box-header">
+                                <div class="pg-box-title"><span>Outbound Repository Webhooks</span></div>
+                                <button class="btn btn-sm btn-primary rbac-write-only" onclick="openModal('create-git-webhook-modal')">+ Add Webhook</button>
+                            </div>
+                            <div style="overflow-x:auto;">
+                                <table class="pg-table" style="font-size:12px;">
+                                    <thead><tr><th>Target URL</th><th>Events</th><th>Last Status</th><th style="text-align:right;">Actions</th></tr></thead>
+                                    <tbody id="gitd-webhooks-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="pg-box">
+                            <div class="pg-box-header">
+                                <div class="pg-box-title"><span>Git CLI Clone &amp; Push Setup</span></div>
+                            </div>
+                            <div style="padding:16px;">
+                                <p style="font-size:12px; color:var(--pg-text-secondary); margin-top:0;">Use your ProCloud credentials or a Personal Access Token (<code>pgt_...</code>) from <strong>Access Tokens</strong>:</p>
+                                <pre id="gitd-cli-commands" style="background:#0f172a; color:#38bdf8; padding:12px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:11px; overflow-x:auto; line-height:1.5;"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 4: SETTINGS & TAGS -->
+            <div id="gitd-tab-settings" class="gitd-subcontent cd-subcontent">
+                <div class="pg-box">
+                    <div class="pg-box-header">
+                        <div class="pg-box-title"><span>Repository Settings, CI/CD &amp; Resource Tags</span></div>
+                    </div>
+                    <div style="padding:18px; max-width:680px;">
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" id="gitd-set-desc" class="form-input">
+                        </div>
+                        <div class="grid-12">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label">Visibility</label>
+                                    <select id="gitd-set-vis" class="form-input">
+                                        <option value="private">Private (Org Scoped)</option>
+                                        <option value="internal">Internal</option>
+                                        <option value="public">Public</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label">Auto-Deploy on Git Push</label>
+                                    <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:13px;">
+                                        <input type="checkbox" id="gitd-set-autodeploy">
+                                        <span>Automatically run ProCloud Build &amp; Deploy on push</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Resource Tags (comma-separated <code>key=value</code>)</label>
+                            <input type="text" id="gitd-set-tags" class="form-input" placeholder="tier=backend, team=platform">
+                        </div>
+                        <button class="btn btn-primary rbac-write-only" onclick="saveGitRepoSettings()">Save Repository Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6a-7. DATABASE AS A SERVICE (DBaaS) TAB -->
+        <div id="tab-dbaas" class="tab-content">
+            <!-- Engine Quick-Launch Banner -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; margin-bottom:20px;">
+                <div class="pg-stat-card" style="cursor:pointer; border-left:4px solid #2563eb;" onclick="openCreateDBaaSModal('postgresql')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:15px; color:var(--pg-text);">PostgreSQL</strong>
+                        <span class="pill pill-blue" style="font-size:10px;">v16 / v15</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">Relational ACID + Streaming Read Replicas</div>
+                    <div style="margin-top:8px; font-size:11px; font-weight:700; color:var(--pg-blue-600);">+ Provision PostgreSQL &rarr;</div>
+                </div>
+                <div class="pg-stat-card" style="cursor:pointer; border-left:4px solid #0284c7;" onclick="openCreateDBaaSModal('mysql')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:15px; color:var(--pg-text);">MySQL / MariaDB</strong>
+                        <span class="pill pill-blue" style="font-size:10px;">v8.4 / v8.0</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">GTID Primary-Replica HA &amp; InnoDB</div>
+                    <div style="margin-top:8px; font-size:11px; font-weight:700; color:#0284c7;">+ Provision MySQL &rarr;</div>
+                </div>
+                <div class="pg-stat-card" style="cursor:pointer; border-left:4px solid #16a34a;" onclick="openCreateDBaaSModal('mongodb')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:15px; color:var(--pg-text);">MongoDB</strong>
+                        <span class="pill pill-emerald" style="font-size:10px;">v7 / v6</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">Document NoSQL + 3-Node Replica Set (rs0)</div>
+                    <div style="margin-top:8px; font-size:11px; font-weight:700; color:#16a34a;">+ Provision MongoDB &rarr;</div>
+                </div>
+                <div class="pg-stat-card" style="cursor:pointer; border-left:4px solid #dc2626;" onclick="openCreateDBaaSModal('redis')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:15px; color:var(--pg-text);">Redis</strong>
+                        <span class="pill pill-rose" style="font-size:10px;">v7-alpine</span>
+                    </div>
+                    <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">In-Memory Cache + AOF Primary-Replica</div>
+                    <div style="margin-top:8px; font-size:11px; font-weight:700; color:#dc2626;">+ Provision Redis &rarr;</div>
+                </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:20px;">
+                <div class="pg-stat-card">
+                    <div class="stat-label">Managed Clusters</div>
+                    <div class="stat-number" style="color:var(--pg-blue-600);" id="stat-dbaas-clusters">0</div>
+                    <div class="stat-hint">Active DBaaS deployments</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Total DB Nodes</div>
+                    <div class="stat-number" style="color:var(--pg-purple);" id="stat-dbaas-nodes">0</div>
+                    <div class="stat-hint">Primary + replica containers</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Multi-Node HA</div>
+                    <div class="stat-number" style="color:var(--pg-emerald);" id="stat-dbaas-ha">0</div>
+                    <div class="stat-hint">Replicated / LB-backed clusters</div>
+                </div>
+                <div class="pg-stat-card">
+                    <div class="stat-label">Snapshot Backups</div>
+                    <div class="stat-number" style="color:var(--pg-amber);" id="stat-dbaas-backups">0</div>
+                    <div class="stat-hint">Manual &amp; scheduled backups</div>
+                </div>
+            </div>
+
+            <!-- Clusters Table -->
+            <div class="pg-box">
+                <div class="pg-box-header">
+                    <div class="pg-box-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                        <span>Database as a Service (DBaaS) Clusters</span>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <div style="position:relative; display:inline-flex; align-items:center;">
+                            <svg class="icon-svg" style="position:absolute; left:8px; width:13px; height:13px; color:var(--pg-text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="dbaas-search-input" class="form-input form-input-sm" style="width:210px; padding-left:26px;" placeholder="Filter (name, engine, tag)..." oninput="filterAndRenderDBClusters()">
+                        </div>
+                        <select id="dbaas-engine-filter" class="form-input form-input-sm" style="width:auto;" onchange="filterAndRenderDBClusters()">
+                            <option value="">All Engines</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="mysql">MySQL</option>
+                            <option value="mongodb">MongoDB</option>
+                            <option value="redis">Redis</option>
+                        </select>
+                        <select id="dbaas-topo-filter" class="form-input form-input-sm" style="width:auto;" onchange="filterAndRenderDBClusters()">
+                            <option value="">All Topologies</option>
+                            <option value="single">Single-Node</option>
+                            <option value="multi-node">Multi-Node HA</option>
+                        </select>
+                        <button class="btn btn-sm" onclick="fetchDBaaSClusters()">Refresh</button>
+                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="openCreateDBaaSModal('postgresql')">+ Create Database Cluster</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table class="pg-table">
+                        <thead>
+                            <tr>
+                                <th>Cluster Name</th>
+                                <th>Engine &amp; Version</th>
+                                <th>Topology</th>
+                                <th>Endpoint &amp; Port</th>
+                                <th>DNS / L4 LB</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dbaas-clusters-table-body">
+                            <tr><td colspan="7" style="text-align:center; padding:26px; color:var(--pg-text-muted);">Loading database clusters...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6a-8. DEDICATED DBaaS CLUSTER DETAILS PAGE -->
+        <div id="tab-dbaas-details" class="tab-content">
+            <div class="dbd-header-card cd-header-card">
+                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                    <button class="btn btn-sm" onclick="switchTab('dbaas')">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                        <span>Back to Databases</span>
+                    </button>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <svg class="icon-svg icon-svg-lg" style="color:var(--pg-blue-600); width:28px; height:28px;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <h2 id="dbd-title-name" style="font-size:19px; font-weight:800; margin:0; color:var(--pg-text);">cluster-name</h2>
+                                <span id="dbd-engine-pill" class="pill pill-blue">postgresql 16</span>
+                                <span id="dbd-topo-pill" class="pill pill-purple">Multi-Node (3)</span>
+                                <span id="dbd-status-pill" class="pill pill-emerald">running</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:5px; font-size:12px; color:var(--pg-text-muted); flex-wrap:wrap;">
+                                <span>Port: <code id="dbd-port-lbl" style="color:var(--pg-blue-600); font-weight:700;">5432</code></span>
+                                <span>•</span>
+                                <span>Network: <code id="dbd-net-lbl">procloud-db-net</code></span>
+                                <span>•</span>
+                                <span>Secret: <code id="dbd-secret-lbl">-</code></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn btn-sm rbac-write-only" onclick="controlCurrentDBCluster('start')">Start</button>
+                    <button class="btn btn-sm rbac-write-only" onclick="controlCurrentDBCluster('stop')">Stop</button>
+                    <button class="btn btn-sm rbac-write-only" onclick="controlCurrentDBCluster('restart')">Restart</button>
+                    <button class="btn btn-sm btn-outline-rose rbac-write-only" onclick="deleteCurrentDBCluster()">Delete Cluster</button>
+                </div>
+            </div>
+
+            <!-- Subnav Tabs -->
+            <div class="dbd-subnav cd-subnav">
+                <div class="dbd-subnav-tab cd-subnav-tab active" data-dbsubtab="overview" onclick="switchDBaaSSubTab('overview')">Overview &amp; Connection</div>
+                <div class="dbd-subnav-tab cd-subnav-tab" data-dbsubtab="nodes" onclick="switchDBaaSSubTab('nodes')">Nodes &amp; Scaling</div>
+                <div class="dbd-subnav-tab cd-subnav-tab" data-dbsubtab="backups" onclick="switchDBaaSSubTab('backups')">Backups &amp; Recovery</div>
+                <div class="dbd-subnav-tab cd-subnav-tab" data-dbsubtab="query" onclick="switchDBaaSSubTab('query')">Query &amp; Diagnostics</div>
+            </div>
+
+            <!-- SUB-TAB 1: OVERVIEW & CONNECTION -->
+            <div id="dbd-tab-overview" class="dbd-subcontent cd-subcontent active">
+                <div class="grid-12">
+                    <div class="col-7">
+                        <div class="pg-box">
+                            <div class="pg-box-header">
+                                <div class="pg-box-title"><span>Connection Endpoints &amp; Credentials Vault</span></div>
+                                <button class="btn btn-sm btn-outline-primary" onclick="revealCurrentDBCredentials()">Reveal Password &amp; URI</button>
+                            </div>
+                            <div style="padding:16px;">
+                                <div class="form-group">
+                                    <label class="form-label">Primary Read-Write URI</label>
+                                    <div style="display:flex; gap:8px;">
+                                        <code id="dbd-uri-primary" style="flex:1; background:#0f172a; color:#38bdf8; padding:10px 12px; border-radius:8px; font-size:12px; word-break:break-all;">-</code>
+                                        <button class="btn btn-sm" onclick="copyText(document.getElementById('dbd-uri-primary').innerText, 'Primary URI')">Copy</button>
+                                    </div>
+                                </div>
+                                <div class="form-group" id="dbd-uri-ro-group" style="display:none;">
+                                    <label class="form-label">Read-Only Replica URI</label>
+                                    <div style="display:flex; gap:8px;">
+                                        <code id="dbd-uri-ro" style="flex:1; background:#0f172a; color:#a78bfa; padding:10px 12px; border-radius:8px; font-size:12px; word-break:break-all;">-</code>
+                                        <button class="btn btn-sm" onclick="copyText(document.getElementById('dbd-uri-ro').innerText, 'Replica URI')">Copy</button>
+                                    </div>
+                                </div>
+                                <table class="pg-table" style="font-size:13px; margin-top:12px;">
+                                    <tbody>
+                                        <tr><td style="width:160px; font-weight:600; color:var(--pg-text-secondary);">Database / Schema</td><td id="dbd-spec-dbname">-</td></tr>
+                                        <tr><td style="font-weight:600; color:var(--pg-text-secondary);">Username</td><td id="dbd-spec-user">-</td></tr>
+                                        <tr><td style="font-weight:600; color:var(--pg-text-secondary);">Password (Secret)</td><td><code id="dbd-spec-pass">•••••••••••• (stored in ProCloud Secrets)</code></td></tr>
+                                        <tr><td style="font-weight:600; color:var(--pg-text-secondary);">DNSaaS Endpoint</td><td id="dbd-spec-dns">-</td></tr>
+                                        <tr><td style="font-weight:600; color:var(--pg-text-secondary);">L4 Load Balancer VIP</td><td id="dbd-spec-lb">-</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-5">
+                        <div class="pg-box">
+                            <div class="pg-box-header"><div class="pg-box-title"><span>Cluster Architecture &amp; Resource Tags</span></div></div>
+                            <div style="padding:16px;">
+                                <div id="dbd-arch-summary" style="font-size:13px; color:var(--pg-text-secondary); line-height:1.6; margin-bottom:14px;">-</div>
+                                <div style="font-size:12px; font-weight:700; color:var(--pg-text-secondary); margin-bottom:6px;">Resource Tags</div>
+                                <div id="dbd-spec-tags" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: NODES & SCALING -->
+            <div id="dbd-tab-nodes" class="dbd-subcontent cd-subcontent">
+                <div class="pg-box" style="margin-bottom:18px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <strong style="font-size:14px; color:var(--pg-text);">Horizontal Replica Scaling (Single-Node &harr; Multi-Node HA)</strong>
+                        <div style="font-size:12px; color:var(--pg-text-secondary);">Scale between 1 node (standalone) and up to 5 nodes (Primary + Replicas) dynamically.</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <select id="dbd-scale-count" class="form-input form-input-sm" style="width:auto;">
+                            <option value="1">1 Node (Single-Node)</option>
+                            <option value="2">2 Nodes (Primary + 1 Replica)</option>
+                            <option value="3">3 Nodes (HA Quorum / 2 Replicas)</option>
+                            <option value="4">4 Nodes</option>
+                            <option value="5">5 Nodes</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="scaleCurrentDBCluster()">Apply Scale</button>
+                    </div>
+                </div>
+                <div class="pg-box">
+                    <div class="pg-box-header"><div class="pg-box-title"><span>Cluster Nodes &amp; Persistent Volumes</span></div></div>
+                    <div style="overflow-x:auto;">
+                        <table class="pg-table" style="font-size:13px;">
+                            <thead>
+                                <tr><th>Node Name</th><th>Role</th><th>Internal IP</th><th>Host Port</th><th>Persistent Volume</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
+                            </thead>
+                            <tbody id="dbd-nodes-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 3: BACKUPS & RECOVERY -->
+            <div id="dbd-tab-backups" class="dbd-subcontent cd-subcontent">
+                <div class="pg-box">
+                    <div class="pg-box-header">
+                        <div class="pg-box-title"><span>Database Snapshot Backups</span></div>
+                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="triggerCurrentDBBackup()">+ Trigger Backup Now</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="pg-table" style="font-size:12px;">
+                            <thead><tr><th>Backup ID</th><th>Status</th><th>Size</th><th>Storage Path</th><th>Triggered By</th><th>Created</th></tr></thead>
+                            <tbody id="dbd-backups-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 4: QUERY & DIAGNOSTICS -->
+            <div id="dbd-tab-query" class="dbd-subcontent cd-subcontent">
+                <div class="pg-box">
+                    <div class="pg-box-header">
+                        <div class="pg-box-title"><span>Database Query &amp; Cluster Diagnostics</span></div>
+                        <div id="dbd-query-presets" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                    </div>
+                    <div style="padding:16px;">
+                        <div style="display:flex; gap:10px; margin-bottom:14px;">
+                            <input type="text" id="dbd-query-input" class="form-input" placeholder="e.g. SELECT version(); or SHOW DATABASES; or PING" style="font-family:'JetBrains Mono',monospace;" onkeydown="if(event.key==='Enter'){event.preventDefault();execCurrentDBQuery();}">
+                            <button class="btn btn-primary rbac-write-only" onclick="execCurrentDBQuery()">Run Query</button>
+                        </div>
+                        <pre id="dbd-query-output" style="background:#0f172a; color:#38bdf8; padding:14px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:12px; min-height:140px; white-space:pre-wrap; overflow-x:auto;">Run a SQL, Mongo, or Redis diagnostic command against the primary node...</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 6b. SECRETS TAB (Podman Desktop Style) -->
         <div id="tab-secrets" class="tab-content">
             <div class="pg-box">
@@ -7303,10 +7910,16 @@ spec:
 
                     <!-- Mode B: Git Repository -->
                     <div id="wf-src-panel-git" style="display:none; padding:14px; background:#f8faff; border:1px solid var(--pg-border); border-radius:8px;">
+                        <div style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                            <label class="form-label" style="margin:0; font-size:12px; color:var(--pg-blue-700);">Quick Select Hosted ProGit Repository</label>
+                            <select id="wf-progit-repo-select" class="form-input form-input-sm" style="width:auto; min-width:260px;" onchange="onSelectWorkflowProGitRepo(this.value)">
+                                <option value="">-- Choose from ProCloud Git Service (or enter URL below) --</option>
+                            </select>
+                        </div>
                         <div class="grid-12">
                             <div class="col-8">
                                 <label class="form-label">Git Clone Repository URL</label>
-                                <input type="text" id="wf-git-url" class="form-input" placeholder="https://github.com/my-org/my-repo.git">
+                                <input type="text" id="wf-git-url" class="form-input" placeholder="http://localhost:8080/git/default-org/my-repo.git">
                             </div>
                             <div class="col-4">
                                 <label class="form-label">Branch / Ref</label>
@@ -7924,6 +8537,297 @@ spec:
         </div>
     </div>
 
+    <!-- MODAL: Create ProGit Repository -->
+    <div id="create-git-repo-modal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width: 560px;">
+            <div class="modal-dialog-header">
+                <div class="modal-dialog-title">
+                    <svg class="icon-svg icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                    <span>Create ProGit Repository</span>
+                </div>
+                <div class="modal-dialog-close" onclick="closeModal('create-git-repo-modal')">&times;</div>
+            </div>
+            <div style="padding: 4px 0;">
+                <div class="grid-12">
+                    <div class="col-5">
+                        <div class="form-group">
+                            <label class="form-label">Owner / Namespace</label>
+                            <input type="text" id="new-git-owner" class="form-input" placeholder="default-org">
+                        </div>
+                    </div>
+                    <div class="col-7">
+                        <div class="form-group">
+                            <label class="form-label">Repository Name <span style="color:var(--pg-rose)">*</span></label>
+                            <input type="text" id="new-git-name" class="form-input" placeholder="e.g. billing-api">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input type="text" id="new-git-desc" class="form-input" placeholder="Microservice source code & Containerfile">
+                </div>
+                <div class="grid-12">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Visibility</label>
+                            <select id="new-git-vis" class="form-input">
+                                <option value="private" selected>Private (Organization Scoped)</option>
+                                <option value="internal">Internal (Platform Users)</option>
+                                <option value="public">Public (Read-Only Clone)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Starter Stack Template</label>
+                            <select id="new-git-template" class="form-input">
+                                <option value="node" selected>Node.js REST API + Containerfile</option>
+                                <option value="python">Python Microservice + Containerfile</option>
+                                <option value="go">Go HTTP Server + Containerfile</option>
+                                <option value="nginx">Nginx Static App + Containerfile</option>
+                                <option value="readme">README.md Only</option>
+                                <option value="empty">Empty Bare Repository</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <label class="form-label" style="margin:0;">Import / Mirror Existing Git URL (Optional)</label>
+                        <button type="button" class="btn btn-xs" style="font-size:10px; padding:2px 6px;" onclick="document.getElementById('new-git-import-url').value='https://github.com/sanjeevsenapati/progit.git'; if(!document.getElementById('new-git-name').value) document.getElementById('new-git-name').value='progit';">Fill ProGit Repo</button>
+                    </div>
+                    <input type="text" id="new-git-import-url" class="form-input" placeholder="e.g. https://github.com/sanjeevsenapati/progit.git (leave blank to use template)">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resource Tags (comma-separated <code>key=value</code>)</label>
+                    <input type="text" id="new-git-tags" class="form-input" placeholder="tier=backend, app=billing">
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--pg-text);">
+                        <input type="checkbox" id="new-git-autodeploy" checked>
+                        <span>Enable Auto-Deploy CI/CD (Automatically build &amp; deploy on Git Push)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn" onclick="closeModal('create-git-repo-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitCreateGitRepo()">Create Repository</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ProGit Personal Access Tokens -->
+    <div id="git-tokens-modal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width: 620px;">
+            <div class="modal-dialog-header">
+                <div class="modal-dialog-title">
+                    <svg class="icon-svg icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    <span>ProGit Personal Access Tokens (Smart HTTP)</span>
+                </div>
+                <div class="modal-dialog-close" onclick="closeModal('git-tokens-modal')">&times;</div>
+            </div>
+            <div style="padding:4px 0;">
+                <div style="display:flex; gap:8px; margin-bottom:14px;">
+                    <input type="text" id="new-git-token-name" class="form-input" placeholder="Token label (e.g. laptop-cli or ci-runner)">
+                    <button class="btn btn-primary" style="white-space:nowrap;" onclick="createGitAccessToken()">Generate Token</button>
+                </div>
+                <div id="git-new-token-banner" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px; margin-bottom:14px;">
+                    <div style="font-size:12px; font-weight:700; color:#166534; margin-bottom:6px;">Copy your new Personal Access Token now — it will not be shown again:</div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <code id="git-new-token-value" style="flex:1; background:#ffffff; padding:6px 10px; border:1px solid #bbf7d0; border-radius:6px; font-size:12px; word-break:break-all; color:#0f172a;"></code>
+                        <button class="btn btn-sm btn-primary" onclick="copyText(document.getElementById('git-new-token-value').innerText, 'Git Access Token')">Copy</button>
+                    </div>
+                </div>
+                <div style="max-height:240px; overflow-y:auto; border:1px solid var(--pg-border); border-radius:8px;">
+                    <table class="pg-table" style="font-size:12px; margin:0;">
+                        <thead><tr><th>Token Name</th><th>Prefix</th><th>Scopes</th><th style="text-align:right;">Action</th></tr></thead>
+                        <tbody id="git-tokens-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn" onclick="closeModal('git-tokens-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Commit File to ProGit Repository -->
+    <div id="git-commit-file-modal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width: 720px;">
+            <div class="modal-dialog-header">
+                <div class="modal-dialog-title"><span>Commit File to ProGit Repository</span></div>
+                <div class="modal-dialog-close" onclick="closeModal('git-commit-file-modal')">&times;</div>
+            </div>
+            <div style="padding:4px 0;">
+                <div class="grid-12">
+                    <div class="col-8">
+                        <div class="form-group">
+                            <label class="form-label">File Path</label>
+                            <input type="text" id="git-commit-path" class="form-input" placeholder="e.g. Containerfile or src/app.js">
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Target Branch</label>
+                            <input type="text" id="git-commit-branch" class="form-input" value="main">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">File Content</label>
+                    <textarea id="git-commit-content" class="wf-code-editor" style="height:240px; border-radius:8px;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Commit Message</label>
+                    <input type="text" id="git-commit-message" class="form-input" placeholder="feat: update application source">
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn" onclick="closeModal('git-commit-file-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitCommitGitFile()">Commit &amp; Push Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Webhook to ProGit Repository -->
+    <div id="create-git-webhook-modal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width: 520px;">
+            <div class="modal-dialog-header">
+                <div class="modal-dialog-title"><span>Add Repository Webhook</span></div>
+                <div class="modal-dialog-close" onclick="closeModal('create-git-webhook-modal')">&times;</div>
+            </div>
+            <div style="padding:4px 0;">
+                <div class="form-group">
+                    <label class="form-label">Payload URL <span style="color:var(--pg-rose)">*</span></label>
+                    <input type="text" id="new-git-hook-url" class="form-input" placeholder="http://localhost:8080/api/v1/webhooks/progit">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Webhook Secret (<code>X-Progit-Token</code>)</label>
+                    <input type="text" id="new-git-hook-secret" class="form-input" placeholder="Optional secret token">
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn" onclick="closeModal('create-git-webhook-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitCreateGitWebhook()">Save Webhook</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Create Database Cluster (DBaaS) -->
+    <div id="create-dbaas-cluster-modal" class="modal-overlay">
+        <div class="modal-dialog" style="max-width: 680px; max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-dialog-header">
+                <div class="modal-dialog-title">
+                    <svg class="icon-svg icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4.03 3 9 3s9-1.34 9-3"/></svg>
+                    <span>Provision Managed Database Cluster (DBaaS)</span>
+                </div>
+                <div class="modal-dialog-close" onclick="closeModal('create-dbaas-cluster-modal')">&times;</div>
+            </div>
+            <div style="overflow-y:auto; padding:16px 4px; flex:1;">
+                <div class="form-group">
+                    <label class="form-label" style="font-weight:700;">1. Select Database Engine <span style="color:var(--pg-rose)">*</span></label>
+                    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
+                        <button type="button" class="btn dbaas-eng-btn" data-eng="postgresql" onclick="selectDBaaSEngine('postgresql')">PostgreSQL</button>
+                        <button type="button" class="btn dbaas-eng-btn" data-eng="mysql" onclick="selectDBaaSEngine('mysql')">MySQL</button>
+                        <button type="button" class="btn dbaas-eng-btn" data-eng="mongodb" onclick="selectDBaaSEngine('mongodb')">MongoDB</button>
+                        <button type="button" class="btn dbaas-eng-btn" data-eng="redis" onclick="selectDBaaSEngine('redis')">Redis</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" style="font-weight:700;">2. Deployment Topology Mode</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div id="card-db-topo-single" onclick="selectDBaaSTopology('single')" style="border:2px solid var(--pg-blue-600); background:#f0f7ff; border-radius:8px; padding:12px; cursor:pointer;">
+                            <div style="font-weight:700; font-size:13px; color:var(--pg-blue-700);">Single-Node Instance</div>
+                            <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">1 Primary container + dedicated persistent Volume &amp; Secret. Ideal for dev/staging or compact workloads.</div>
+                        </div>
+                        <div id="card-db-topo-multi" onclick="selectDBaaSTopology('multi-node')" style="border:1px solid var(--pg-border); background:#ffffff; border-radius:8px; padding:12px; cursor:pointer;">
+                            <div style="font-weight:700; font-size:13px; color:var(--pg-text);">Multi-Node HA Cluster</div>
+                            <div style="font-size:11px; color:var(--pg-text-secondary); margin-top:4px;">Primary + Read Replicas / Mongo Replica Set (2–5 nodes) + optional L4 TCP Load Balancer failover.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Cluster Name <span style="color:var(--pg-rose)">*</span></label>
+                            <input type="text" id="new-db-name" class="form-input" placeholder="e.g. orders-pg">
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="form-group">
+                            <label class="form-label">Version</label>
+                            <select id="new-db-version" class="form-input"></select>
+                        </div>
+                    </div>
+                    <div class="col-3" id="new-db-nodecount-group" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label">Nodes (HA)</label>
+                            <select id="new-db-nodecount" class="form-input">
+                                <option value="2">2 Nodes</option>
+                                <option value="3" selected>3 Nodes</option>
+                                <option value="4">4 Nodes</option>
+                                <option value="5">5 Nodes</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Database / Schema</label>
+                            <input type="text" id="new-db-dbname" class="form-input" value="appdb">
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Admin Username</label>
+                            <input type="text" id="new-db-user" class="form-input" value="postgres">
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Host Port (0 = Auto)</label>
+                            <input type="number" id="new-db-port" class="form-input" value="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-12">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Password (blank = auto Secret)</label>
+                            <input type="password" id="new-db-pass" class="form-input" placeholder="Stored in ProCloud Secrets">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Resource Tags (<code>key=value</code>)</label>
+                            <input type="text" id="new-db-tags" class="form-input" placeholder="env=prod, tier=database">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:4px;">
+                    <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                        <input type="checkbox" id="new-db-dns" checked>
+                        <span>Register DNSaaS endpoint (<code>*.db.internal</code>)</span>
+                    </label>
+                    <label id="new-db-lb-wrap" style="display:none; align-items:center; gap:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                        <input type="checkbox" id="new-db-lb" checked>
+                        <span>Provision L4 TCP Load Balancer (LBaaS)</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-dialog-footer">
+                <button type="button" class="btn" onclick="closeModal('create-dbaas-cluster-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitCreateDBaaSCluster()">Provision Database Cluster</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: Create Load Balancer (LBaaS) -->
     <div id="create-lb-modal" class="modal-overlay">
         <div class="modal-dialog" style="max-width: 580px;">
@@ -8416,8 +9320,10 @@ spec:
             <div class="form-group">
                 <label class="form-label">Upstream Target Type</label>
                 <select id="member-target-type" class="form-input" onchange="onLBTargetTypeChange()">
-                    <option value="container" selected>Running OCI Container (Auto-Resolves Virtual Netavark IP)</option>
-                    <option value="pod">Podman Pod (Auto-Resolves Infra Pod Virtual IP)</option>
+                    <option value="container" selected>Running OCI Container (Netavark IP / Published Port)</option>
+                    <option value="pod">Podman Pod (Infra Pod IP / Published Port)</option>
+                    <option value="database">Managed Database Cluster (DBaaS Primary / Cluster VIP)</option>
+                    <option value="nodeport">NodePort (Published Host Port on 127.0.0.1)</option>
                     <option value="ip">Custom Virtual IP or External VIP</option>
                 </select>
             </div>
@@ -8425,7 +9331,7 @@ spec:
             <!-- Container Target Selector -->
             <div class="form-group" id="member-target-container-group">
                 <label class="form-label">Select Container <span style="color:var(--pg-rose)">*</span></label>
-                <select id="member-container-select" class="form-input">
+                <select id="member-container-select" class="form-input" onchange="onLBContainerSelect()">
                     <!-- Populated dynamically -->
                 </select>
             </div>
@@ -8433,15 +9339,32 @@ spec:
             <!-- Pod Target Selector -->
             <div class="form-group" id="member-target-pod-group" style="display: none;">
                 <label class="form-label">Select Pod <span style="color:var(--pg-rose)">*</span></label>
-                <select id="member-pod-select" class="form-input">
+                <select id="member-pod-select" class="form-input" onchange="onLBPodSelect()">
                     <!-- Populated dynamically -->
                 </select>
+            </div>
+
+            <!-- Database Cluster Target Selector -->
+            <div class="form-group" id="member-target-database-group" style="display: none;">
+                <label class="form-label">Select DBaaS Cluster <span style="color:var(--pg-rose)">*</span></label>
+                <select id="member-database-select" class="form-input" onchange="onLBDatabaseSelect()">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+
+            <!-- NodePort Selector / Manual NodePort -->
+            <div class="form-group" id="member-target-nodeport-group" style="display: none;">
+                <label class="form-label">Published NodePort or Service <span style="color:var(--pg-rose)">*</span></label>
+                <select id="member-nodeport-preset" class="form-input" style="margin-bottom:8px;" onchange="onLBNodePortPresetChange()">
+                    <!-- Populated dynamically from containers/pods/databases -->
+                </select>
+                <input type="text" id="member-nodeport-input" class="form-input" placeholder="e.g. 30080 or 127.0.0.1:8080">
             </div>
 
             <!-- Custom IP Input -->
             <div class="form-group" id="member-target-ip-group" style="display: none;">
                 <label class="form-label">Target IPv4 Address <span style="color:var(--pg-rose)">*</span></label>
-                <input type="text" id="member-custom-ip" class="form-input" placeholder="e.g. 10.89.0.45 or 192.168.1.100">
+                <input type="text" id="member-custom-ip" class="form-input" placeholder="e.g. 127.0.0.1 or 10.89.0.45">
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
@@ -8482,14 +9405,14 @@ spec:
             </div>
             <div class="form-group">
                 <label class="form-label">Rule Type</label>
-                <select id="new-policy-rule-type" class="form-input">
-                    <option value="PATH_PREFIX" selected>PATH_PREFIX (Route requests by URI prefix)</option>
-                    <option value="HOST_HEADER">HOST_HEADER (Route requests by Host / SNI domain)</option>
+                <select id="new-policy-rule-type" class="form-input" onchange="onLBPolicyRuleTypeChange()">
+                    <option value="PATH_PREFIX" selected>PATH_PREFIX — Path-Based Route (e.g. /api, /pod)</option>
+                    <option value="HOST_HEADER">HOST_HEADER — Name-Based Route (e.g. api.example.com, *.app.local)</option>
                 </select>
             </div>
             <div class="form-group">
-                <label class="form-label">Rule Match Value <span style="color:var(--pg-rose)">*</span></label>
-                <input type="text" id="new-policy-rule-value" class="form-input" placeholder="e.g. /api/v1/ or api.example.com">
+                <label class="form-label" id="new-policy-rule-label">Rule Match Value <span style="color:var(--pg-rose)">*</span></label>
+                <input type="text" id="new-policy-rule-value" class="form-input" placeholder="e.g. /api/v1 or /pod">
             </div>
             <div class="form-group">
                 <label class="form-label">Destination Backend Pool <span style="color:var(--pg-rose)">*</span></label>
@@ -9280,7 +10203,9 @@ spec:
                 'volume-details': 'volumes',
                 'network-details': 'networks',
                 'loadbalancer-details': 'loadbalancers',
-                'dns-details': 'dns'
+                'dns-details': 'dns',
+                'git-details': 'git',
+                'dbaas-details': 'dbaas'
             };
             const activeSidebarTab = parentTabMap[tabName] || tabName;
             const sidebarEl = document.querySelector(`.sidebar-item[data-tab="${activeSidebarTab}"]`);
@@ -9308,7 +10233,7 @@ spec:
             }
 
             // Do not call refreshCurrentTab() for detail views to prevent recursive re-inspection
-            if (tabName !== 'container-details' && tabName !== 'pod-details' && tabName !== 'image-details' && tabName !== 'volume-details' && tabName !== 'network-details' && tabName !== 'loadbalancer-details' && tabName !== 'dns-details') {
+            if (tabName !== 'container-details' && tabName !== 'pod-details' && tabName !== 'image-details' && tabName !== 'volume-details' && tabName !== 'network-details' && tabName !== 'loadbalancer-details' && tabName !== 'dns-details' && tabName !== 'git-details' && tabName !== 'dbaas-details') {
                 refreshCurrentTab();
             }
         }
@@ -9316,6 +10241,8 @@ spec:
         function refreshCurrentTab() {
             switch (currentTab) {
                 case 'dashboard': fetchDashboard(); break;
+                case 'git': fetchGitServiceData(); break;
+                case 'dbaas': fetchDBaaSClusters(); break;
                 case 'workflow': fetchWorkflows(); break;
                 case 'containers': fetchContainers(); break;
                 case 'pods': fetchPods(); break;
@@ -10215,6 +11142,18 @@ spec:
                 authFetch('/api/v1/dns/zones').then(r => r.json()).then(zones => {
                     const b = document.getElementById('tab-badge-dns');
                     const count = (zones && Array.isArray(zones)) ? zones.length : 0;
+                    if (b) b.innerText = count;
+                }).catch(() => {});
+
+                authFetch('/api/v1/git/repos').then(r => r.json()).then(repos => {
+                    const b = document.getElementById('tab-badge-git');
+                    const count = (repos && Array.isArray(repos)) ? repos.length : 0;
+                    if (b) b.innerText = count;
+                }).catch(() => {});
+
+                authFetch('/api/v1/dbaas/clusters').then(r => r.json()).then(clusters => {
+                    const b = document.getElementById('tab-badge-dbaas');
+                    const count = (clusters && Array.isArray(clusters)) ? clusters.length : 0;
                     if (b) b.innerText = count;
                 }).catch(() => {});
 
@@ -11538,10 +12477,29 @@ spec:
         // ==========================================
         // DEDICATED LB DETAILS PAGE LOGIC
         // ==========================================
+        let currentLBProxyStatuses = [];
+
+        async function fetchCurrentLBProxyStatus(id) {
+            try {
+                const res = await authFetch(`/api/v1/loadbalancers/${encodeURIComponent(id)}/proxy-status`);
+                if (res.ok) {
+                    const data = await res.json();
+                    currentLBProxyStatuses = data.listeners || [];
+                } else {
+                    currentLBProxyStatuses = [];
+                }
+            } catch (_) {
+                currentLBProxyStatuses = [];
+            }
+        }
+
         async function openLBPage(id, initialSubTab) {
             try {
                 switchTab('loadbalancer-details');
-                const res = await authFetch(`/api/v1/loadbalancers/${encodeURIComponent(id)}`);
+                const [res] = await Promise.all([
+                    authFetch(`/api/v1/loadbalancers/${encodeURIComponent(id)}`),
+                    fetchCurrentLBProxyStatus(id)
+                ]);
                 if (!res.ok) {
                     showToast('Failed to load load balancer details: ' + await res.text(), 'error');
                     return;
@@ -11558,7 +12516,10 @@ spec:
         async function refreshCurrentLBDetails() {
             if (!currentDetailedLB || !currentDetailedLB.id) return;
             try {
-                const res = await authFetch(`/api/v1/loadbalancers/${encodeURIComponent(currentDetailedLB.id)}`);
+                const [res] = await Promise.all([
+                    authFetch(`/api/v1/loadbalancers/${encodeURIComponent(currentDetailedLB.id)}`),
+                    fetchCurrentLBProxyStatus(currentDetailedLB.id)
+                ]);
                 if (res.ok) {
                     currentDetailedLB = await res.json();
                     renderLBDetailsPage(currentDetailedLB);
@@ -12015,12 +12976,19 @@ spec:
                 const defaultPool = (lb.pools || []).find(p => p.id === l.default_pool_id);
                 const poolName = defaultPool ? defaultPool.name : (l.default_pool_id || 'None');
                 const pols = l.policies || [];
+                const ps = (currentLBProxyStatuses || []).find(x => x.listener_id === l.id);
+                const sockBadge = ps
+                    ? (ps.status === 'listening'
+                        ? `<span class="pill pill-emerald" style="font-size:10px;" title="Live embedded proxy listening on ${escapeHtml(ps.listen_addr)}">LIVE: ${escapeHtml(ps.listen_addr)}</span>`
+                        : `<span class="pill pill-rose" style="font-size:10px;" title="${escapeHtml(ps.error || 'Bind failed')}">SOCKET ${escapeHtml((ps.status || 'ERROR').toUpperCase())}</span>`)
+                    : '';
 
                 return `
                     <div style="border: 1px solid var(--pg-border-subtle); border-radius: 8px; padding: 14px; margin-bottom: 14px; background: #ffffff;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap:wrap;">
                                 <span class="pill pill-blue" style="font-weight: 700;">${escapeHtml(l.protocol)} : ${l.port}</span>
+                                ${sockBadge}
                                 <strong style="font-size: 13px;">${escapeHtml(l.name)}</strong>
                                 <span style="font-size: 12px; color: var(--pg-text-secondary);">Default Target Pool: <strong>${escapeHtml(poolName)}</strong></span>
                                 ${l.protocol === 'HTTPS' ? `
@@ -12568,6 +13536,22 @@ spec:
             });
         }
 
+        let lbModalContainers = [];
+        let lbModalPods = [];
+        let lbModalDBClusters = [];
+
+        function parsePublishedHostPort(ports) {
+            if (!Array.isArray(ports) || ports.length === 0) return null;
+            for (const raw of ports) {
+                const s = String(raw || '').split('/')[0];
+                const left = s.includes('->') ? s.split('->')[0] : (s.includes(':') ? s.substring(0, s.lastIndexOf(':')) : s);
+                const hpStr = left.includes(':') ? left.substring(left.lastIndexOf(':') + 1) : left;
+                const hp = parseInt(hpStr.trim(), 10);
+                if (hp > 0 && hp <= 65535) return hp;
+            }
+            return null;
+        }
+
         async function openAttachMemberModal(lbId, poolId) {
             document.getElementById('member-lb-id').value = lbId;
             document.getElementById('member-pool-id').value = poolId;
@@ -12575,18 +13559,26 @@ spec:
             const poolNameEl = document.getElementById('member-pool-name-display');
             if (poolNameEl) poolNameEl.innerText = pool ? `${pool.name} (${pool.protocol})` : poolId;
 
+            lbModalContainers = [];
+            lbModalPods = [];
+            lbModalDBClusters = [];
+            const nodeportOptions = [];
+
             // Load containers for dropdown
             try {
                 const ctrRes = await authFetch('/api/v1/containers');
-                const containers = await ctrRes.json() || [];
+                lbModalContainers = await ctrRes.json() || [];
                 const ctrSelect = document.getElementById('member-container-select');
                 if (ctrSelect) {
-                    if (containers.length === 0) {
+                    if (lbModalContainers.length === 0) {
                         ctrSelect.innerHTML = '<option value="">No running containers found</option>';
                     } else {
-                        ctrSelect.innerHTML = containers.map(c => `
-                            <option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${(c.id || '').substring(0, 12)} - ${escapeHtml(c.state || '')})</option>
-                        `).join('');
+                        ctrSelect.innerHTML = lbModalContainers.map(c => {
+                            const cName = c.name || (Array.isArray(c.names) && c.names[0]) || c.id;
+                            const hp = parsePublishedHostPort(c.ports);
+                            if (hp) nodeportOptions.push({ label: `Container: ${cName} -> NodePort ${hp}`, val: cName, port: hp });
+                            return `<option value="${escapeHtml(cName)}">${escapeHtml(cName)} (${(c.id || '').substring(0, 12)} - ${escapeHtml(c.state || '')}${hp ? ' · Port ' + hp : ''})</option>`;
+                        }).join('');
                     }
                 }
             } catch (_) {}
@@ -12594,32 +13586,101 @@ spec:
             // Load pods for dropdown
             try {
                 const podRes = await authFetch('/api/v1/pods');
-                const pods = await podRes.json() || [];
+                lbModalPods = await podRes.json() || [];
                 const podSelect = document.getElementById('member-pod-select');
                 if (podSelect) {
-                    if (pods.length === 0) {
+                    if (lbModalPods.length === 0) {
                         podSelect.innerHTML = '<option value="">No active pods found</option>';
                     } else {
-                        podSelect.innerHTML = pods.map(p => `
-                            <option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${(p.id || '').substring(0, 12)} - ${escapeHtml(p.status || '')})</option>
-                        `).join('');
+                        podSelect.innerHTML = lbModalPods.map(p => {
+                            const hp = parsePublishedHostPort(p.ports);
+                            if (hp) nodeportOptions.push({ label: `Pod: ${p.name} -> NodePort ${hp}`, val: `pod:${p.name}`, port: hp });
+                            return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${(p.id || '').substring(0, 12)} - ${escapeHtml(p.status || '')}${hp ? ' · Port ' + hp : ''})</option>`;
+                        }).join('');
                     }
                 }
             } catch (_) {}
 
+            // Load DBaaS clusters for dropdown
+            try {
+                const dbRes = await authFetch('/api/v1/dbaas/clusters');
+                if (dbRes.ok) {
+                    lbModalDBClusters = await dbRes.json() || [];
+                }
+                const dbSelect = document.getElementById('member-database-select');
+                if (dbSelect) {
+                    if (lbModalDBClusters.length === 0) {
+                        dbSelect.innerHTML = '<option value="">No DBaaS clusters provisioned</option>';
+                    } else {
+                        dbSelect.innerHTML = lbModalDBClusters.map(c => {
+                            nodeportOptions.push({ label: `DBaaS: ${c.name} (${c.engine}) -> Port ${c.port}`, val: String(c.port), port: c.port });
+                            return `<option value="${escapeHtml(c.id)}" data-port="${c.port}">${escapeHtml(c.name)} (${escapeHtml(c.engine)} ${escapeHtml(c.version)} · Port ${c.port})</option>`;
+                        }).join('');
+                    }
+                }
+            } catch (_) {}
+
+            const npPreset = document.getElementById('member-nodeport-preset');
+            if (npPreset) {
+                npPreset.innerHTML = '<option value="">-- Enter custom NodePort below or choose discovered port --</option>' +
+                    nodeportOptions.map(o => `<option value="${escapeHtml(o.val)}" data-port="${o.port}">${escapeHtml(o.label)}</option>`).join('');
+            }
+
             onLBTargetTypeChange();
             openModal('attach-member-modal');
+        }
+
+        function onLBContainerSelect() {
+            const name = document.getElementById('member-container-select')?.value;
+            const c = lbModalContainers.find(x => (x.name || (x.names && x.names[0]) || x.id) === name);
+            const hp = c ? parsePublishedHostPort(c.ports) : null;
+            if (hp) document.getElementById('member-port').value = String(hp);
+        }
+
+        function onLBPodSelect() {
+            const name = document.getElementById('member-pod-select')?.value;
+            const p = lbModalPods.find(x => x.name === name);
+            const hp = p ? parsePublishedHostPort(p.ports) : null;
+            if (hp) document.getElementById('member-port').value = String(hp);
+        }
+
+        function onLBDatabaseSelect() {
+            const sel = document.getElementById('member-database-select');
+            const opt = sel?.options[sel.selectedIndex];
+            const p = opt?.getAttribute('data-port');
+            if (p) document.getElementById('member-port').value = p;
+        }
+
+        function onLBNodePortPresetChange() {
+            const sel = document.getElementById('member-nodeport-preset');
+            const val = sel?.value || '';
+            const opt = sel?.options[sel.selectedIndex];
+            const p = opt?.getAttribute('data-port');
+            if (val) {
+                document.getElementById('member-nodeport-input').value = p ? String(p) : val;
+            }
+            if (p) {
+                document.getElementById('member-port').value = p;
+            }
         }
 
         function onLBTargetTypeChange() {
             const type = document.getElementById('member-target-type')?.value || 'container';
             const ctrGroup = document.getElementById('member-target-container-group');
             const podGroup = document.getElementById('member-target-pod-group');
+            const dbGroup = document.getElementById('member-target-database-group');
+            const npGroup = document.getElementById('member-target-nodeport-group');
             const ipGroup = document.getElementById('member-target-ip-group');
 
             if (ctrGroup) ctrGroup.style.display = type === 'container' ? 'block' : 'none';
             if (podGroup) podGroup.style.display = type === 'pod' ? 'block' : 'none';
+            if (dbGroup) dbGroup.style.display = type === 'database' ? 'block' : 'none';
+            if (npGroup) npGroup.style.display = type === 'nodeport' ? 'block' : 'none';
             if (ipGroup) ipGroup.style.display = type === 'ip' ? 'block' : 'none';
+
+            if (type === 'container') onLBContainerSelect();
+            if (type === 'pod') onLBPodSelect();
+            if (type === 'database') onLBDatabaseSelect();
         }
 
         async function submitAttachMember() {
@@ -12631,27 +13692,37 @@ spec:
                 targetRef = document.getElementById('member-container-select')?.value;
             } else if (targetType === 'pod') {
                 targetRef = document.getElementById('member-pod-select')?.value;
+            } else if (targetType === 'database') {
+                targetRef = document.getElementById('member-database-select')?.value;
+            } else if (targetType === 'nodeport') {
+                targetRef = (document.getElementById('member-nodeport-input')?.value || '').trim() ||
+                            (document.getElementById('member-nodeport-preset')?.value || '').trim();
             } else {
                 targetRef = (document.getElementById('member-custom-ip')?.value || '').trim();
             }
-            const port = parseInt(document.getElementById('member-port')?.value || '80', 10);
+            const port = parseInt(document.getElementById('member-port')?.value || '0', 10);
             const weight = parseInt(document.getElementById('member-weight')?.value || '1', 10);
 
-            if (!targetRef) {
+            if (!targetRef && !(targetType === 'nodeport' && port > 0)) {
                 showToast('Please choose or enter an upstream target', 'error');
                 return;
+            }
+
+            const payload = {
+                target_type: targetType,
+                target_ref: targetRef || String(port),
+                port: port,
+                weight: weight
+            };
+            if (targetType === 'ip' && targetRef) {
+                payload.ip = targetRef;
             }
 
             try {
                 const res = await authFetch(`/api/v1/loadbalancers/${encodeURIComponent(lbId)}/pools/${encodeURIComponent(poolId)}/members`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        target_type: targetType,
-                        target_ref: targetRef,
-                        port: port,
-                        weight: weight
-                    })
+                    body: JSON.stringify(payload)
                 });
                 if (!res.ok) {
                     const txt = await res.text();
@@ -12659,11 +13730,22 @@ spec:
                 }
                 const member = await res.json();
                 closeModal('attach-member-modal');
-                showToast(`Upstream target attached (Resolved Netavark IP: ${member.ip || 'Virtual'})`, 'success');
+                showToast(`Upstream target attached (${member.ip}:${member.port})`, 'success');
                 refreshCurrentLBDetails();
                 fetchLoadBalancers();
             } catch (err) {
                 showToast('Failed to attach upstream: ' + err.message, 'error');
+            }
+        }
+
+        function onLBPolicyRuleTypeChange() {
+            const rt = document.getElementById('new-policy-rule-type')?.value || 'PATH_PREFIX';
+            const inp = document.getElementById('new-policy-rule-value');
+            if (!inp) return;
+            if (rt === 'HOST_HEADER') {
+                inp.placeholder = 'e.g. api.procloud.local or *.service.internal';
+            } else {
+                inp.placeholder = 'e.g. /api/v1 or /pod';
             }
         }
 
@@ -15086,7 +16168,8 @@ spec:
                 'create-secret-modal', 'play-kube-modal', 'build-image-modal',
                 'run-workflow-modal', 'actual-shell-modal', 'create-lb-modal',
                 'create-listener-modal', 'create-pool-modal', 'attach-member-modal',
-                'create-policy-modal', 'simulate-lb-traffic-modal', 'create-dns-zone-modal', 'create-dns-record-modal', 'create-schedule-modal', 'edit-schedule-modal'
+                'create-policy-modal', 'simulate-lb-traffic-modal', 'create-dns-zone-modal', 'create-dns-record-modal', 'create-schedule-modal', 'edit-schedule-modal',
+                'create-git-repo-modal', 'git-tokens-modal', 'git-commit-file-modal', 'create-git-webhook-modal', 'create-dbaas-cluster-modal'
             ];
             if (writeModals.includes(id) && !canWrite()) {
                 showToast('Read-only role: action not permitted', 'error');
@@ -17636,6 +18719,7 @@ spec:
             if (submitLabel) submitLabel.innerText = 'Trigger Build & Deploy Workflow';
 
             openModal('run-workflow-modal');
+            populateWorkflowProGitRepos();
             if (presetKey) {
                 loadWorkflowTemplate(presetKey);
             } else if (!document.getElementById('wf-input-name').value) {
@@ -20010,6 +21094,1044 @@ spec:
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             showToast(`Exported ${allAuditEvents.length} audit records`, 'success');
+        }
+
+        // -------------------------------------------------------------
+        // ProGit Git Service as a Service (GaaS) Controller
+        // -------------------------------------------------------------
+        let allGitRepos = [];
+        let currentGitRepo = null;
+        let currentGitBranch = 'main';
+        let currentGitPath = '';
+        let currentGitViewerPath = '';
+        let currentGitViewerContent = '';
+
+        async function fetchGitServiceData() {
+            try {
+                const [statusRes, reposRes] = await Promise.all([
+                    authFetch('/api/v1/git/status'),
+                    authFetch('/api/v1/git/repos')
+                ]);
+
+                if (statusRes.ok) {
+                    const st = await statusRes.json();
+                    const baseEl = document.getElementById('git-smart-http-base');
+                    if (baseEl && st.smart_http_base) baseEl.innerText = st.smart_http_base;
+                    const hookEl = document.getElementById('git-webhook-ingest-url');
+                    if (hookEl && st.webhook_ingest) hookEl.innerText = st.webhook_ingest;
+                    const dirEl = document.getElementById('git-storage-dir-lbl');
+                    if (dirEl && st.storage_dir) dirEl.innerText = st.storage_dir;
+
+                    const ossPill = document.getElementById('git-oss-runtime-pill');
+                    const ossBtn = document.getElementById('git-oss-launch-btn');
+                    const ossWebBtn = document.getElementById('git-oss-web-btn');
+                    const oss = st.progit_oss || {};
+                    if (ossPill) {
+                        if (oss.status === 'running') {
+                            ossPill.className = 'pill pill-emerald';
+                            ossPill.innerText = 'ProGit OSS Container: Running';
+                            if (ossWebBtn) { ossWebBtn.style.display = 'inline-flex'; ossWebBtn.href = oss.endpoint || 'http://localhost:3000'; }
+                            if (ossBtn) ossBtn.style.display = 'none';
+                        } else if (oss.status === 'stopped') {
+                            ossPill.className = 'pill pill-amber';
+                            ossPill.innerText = 'ProGit OSS Container: Stopped';
+                            if (ossWebBtn) ossWebBtn.style.display = 'none';
+                            if (ossBtn) { ossBtn.style.display = 'inline-flex'; ossBtn.innerText = 'Start ProGit OSS Container'; }
+                        } else {
+                            ossPill.className = 'pill pill-slate';
+                            ossPill.innerText = 'ProGit OSS Container: Optional';
+                            if (ossWebBtn) ossWebBtn.style.display = 'none';
+                            if (ossBtn) ossBtn.style.display = 'inline-flex';
+                        }
+                    }
+
+                    document.getElementById('stat-git-repos-total').innerText = st.repo_count ?? 0;
+                    document.getElementById('stat-git-commits-total').innerText = st.total_commits ?? 0;
+                    document.getElementById('stat-git-branches-total').innerText = st.total_branches ?? 0;
+                    document.getElementById('stat-git-autodeploy-total').innerText = st.auto_deploy_repos ?? 0;
+                }
+
+                if (reposRes.ok) {
+                    allGitRepos = await reposRes.json() || [];
+                    const badge = document.getElementById('tab-badge-git');
+                    if (badge) badge.innerText = allGitRepos.length;
+                    filterAndRenderGitRepos();
+                }
+            } catch (err) {
+                console.error('fetchGitServiceData error:', err);
+            }
+        }
+
+        function filterAndRenderGitRepos() {
+            const tbody = document.getElementById('git-repos-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('git-search-input')?.value || '').toLowerCase().trim();
+            const visFilter = (document.getElementById('git-visibility-filter')?.value || '').toLowerCase().trim();
+
+            const filtered = (allGitRepos || []).filter(r => {
+                if (visFilter && (r.visibility || '').toLowerCase() !== visFilter) return false;
+                if (search) {
+                    const hay = `${r.name} ${r.owner} ${r.full_name} ${r.id} ${r.description || ''}`.toLowerCase();
+                    const tagHit = typeof matchesTagSearch === 'function' ? matchesTagSearch(r.labels, search) : false;
+                    if (!hay.includes(search) && !tagHit) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--pg-text-muted);">No ProGit repositories found. Click "+ New Git Repository" to create one.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const visClass = r.visibility === 'public' ? 'pill-emerald' : (r.visibility === 'internal' ? 'pill-blue' : 'pill-slate');
+                const ciBadge = r.auto_deploy
+                    ? '<span class="pill pill-emerald" style="font-size:10px;">AUTO-DEPLOY</span>'
+                    : '<span class="pill pill-slate" style="font-size:10px;">MANUAL</span>';
+                const tagsHtml = typeof renderTagBadges === 'function' ? renderTagBadges(r.labels) : '';
+                return `
+                <tr>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:2px;">
+                            <a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700; text-decoration:none;" onclick="openGitRepoDetails('${escapeHtml(r.id)}')">${escapeHtml(r.full_name || (r.owner + '/' + r.name))}</a>
+                            ${r.description ? `<span style="font-size:11px; color:var(--pg-text-muted);">${escapeHtml(r.description)}</span>` : ''}
+                            ${tagsHtml}
+                        </div>
+                    </td>
+                    <td><span class="pill ${visClass}" style="font-size:11px;">${escapeHtml(r.visibility || 'private')}</span></td>
+                    <td><code style="font-size:11px;">${escapeHtml(r.default_branch || 'main')}</code></td>
+                    <td style="font-size:12px; color:var(--pg-text-secondary);">
+                        <strong>${r.commit_count || 0}</strong> commits • <strong>${r.branch_count || 0}</strong> branches
+                    </td>
+                    <td>${ciBadge}</td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <code style="font-size:11px; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block;" title="${escapeHtml(r.clone_url)}">${escapeHtml(r.clone_url)}</code>
+                            <button class="btn btn-xs" onclick="copyText('${escapeHtml(r.clone_url)}', 'Clone URL')">Copy</button>
+                        </div>
+                    </td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex; gap:6px;">
+                            <button class="btn btn-sm btn-outline-primary" onclick="openGitRepoDetails('${escapeHtml(r.id)}')">Browse</button>
+                            <button class="btn btn-sm btn-primary rbac-write-only" onclick="deployGitRepoByID('${escapeHtml(r.id)}', '${escapeHtml(r.name)}')">Deploy</button>
+                            <button class="btn btn-sm btn-outline-rose rbac-write-only" onclick="deleteGitRepo('${escapeHtml(r.id)}', '${escapeHtml(r.full_name)}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function submitCreateGitRepo() {
+            const name = document.getElementById('new-git-name')?.value.trim();
+            if (!name) { showToast('Repository name is required', 'error'); return; }
+            const owner = document.getElementById('new-git-owner')?.value.trim();
+            const description = document.getElementById('new-git-desc')?.value.trim();
+            const visibility = document.getElementById('new-git-vis')?.value || 'private';
+            const template = document.getElementById('new-git-template')?.value || 'node';
+            const importUrl = document.getElementById('new-git-import-url')?.value.trim() || '';
+            const autoDeploy = !!document.getElementById('new-git-autodeploy')?.checked;
+            const tagsRaw = document.getElementById('new-git-tags')?.value || '';
+            const labels = parseTagsStringToMap(tagsRaw);
+
+            const payload = {
+                owner: owner,
+                name: name,
+                description: description,
+                visibility: visibility,
+                template: template === 'readme' ? 'empty' : template,
+                import_url: importUrl,
+                init_readme: template !== 'empty',
+                auto_deploy: autoDeploy,
+                labels: labels
+            };
+
+            try {
+                const res = await authFetch('/api/v1/git/repos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    showToast('Failed creating repository: ' + await res.text(), 'error');
+                    return;
+                }
+                const created = await res.json();
+                closeModal('create-git-repo-modal');
+                document.getElementById('new-git-name').value = '';
+                document.getElementById('new-git-desc').value = '';
+                const impEl = document.getElementById('new-git-import-url');
+                if (impEl) impEl.value = '';
+                showToast(`Repository '${created.full_name}' created in ProGit Service`, 'success');
+                await fetchGitServiceData();
+                openGitRepoDetails(created.id);
+            } catch (err) {
+                showToast('Error creating repository: ' + err.message, 'error');
+            }
+        }
+
+        function parseTagsStringToMap(str) {
+            const map = {};
+            if (!str) return map;
+            str.split(',').forEach(pair => {
+                const idx = pair.indexOf('=');
+                if (idx > 0) {
+                    const k = pair.slice(0, idx).trim();
+                    const v = pair.slice(idx + 1).trim();
+                    if (k) map[k] = v;
+                }
+            });
+            return map;
+        }
+
+        async function deleteGitRepo(id, fullName) {
+            if (!confirm(`Permanently delete Git repository '${fullName || id}' and its bare storage?`)) return;
+            try {
+                const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                if (!res.ok) {
+                    showToast('Failed deleting repository: ' + await res.text(), 'error');
+                    return;
+                }
+                showToast(`Repository '${fullName || id}' deleted`, 'success');
+                if (currentTab === 'git-details') switchTab('git');
+                fetchGitServiceData();
+            } catch (err) {
+                showToast('Error deleting repository: ' + err.message, 'error');
+            }
+        }
+
+        function deleteCurrentGitRepo() {
+            if (!currentGitRepo) return;
+            deleteGitRepo(currentGitRepo.id, currentGitRepo.full_name);
+        }
+
+        async function openGitRepoDetails(id) {
+            try {
+                switchTab('git-details');
+                currentGitPath = '';
+                const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(id)}`);
+                if (!res.ok) {
+                    showToast('Failed loading repository: ' + await res.text(), 'error');
+                    return;
+                }
+                currentGitRepo = await res.json();
+                currentGitBranch = currentGitRepo.default_branch || 'main';
+                renderGitRepoDetailsHeader();
+                switchGitSubTab('code');
+                await Promise.all([loadGitBranches(), loadGitTreeAndFiles(), loadGitCommits(), loadGitWebhooks()]);
+            } catch (err) {
+                showToast('Error inspecting repository: ' + err.message, 'error');
+            }
+        }
+
+        function renderGitRepoDetailsHeader() {
+            const r = currentGitRepo;
+            if (!r) return;
+            document.getElementById('gitd-title-fullname').innerText = r.full_name || `${r.owner}/${r.name}`;
+            document.getElementById('gitd-visibility-pill').innerText = r.visibility || 'private';
+            document.getElementById('gitd-branch-pill').innerText = currentGitBranch || r.default_branch || 'main';
+            const adPill = document.getElementById('gitd-autodeploy-pill');
+            if (adPill) adPill.style.display = r.auto_deploy ? 'inline-block' : 'none';
+            document.getElementById('gitd-clone-url-lbl').innerText = r.clone_url || '-';
+            document.getElementById('gitd-stats-summary').innerText = `${r.commit_count || 0} commits • ${r.branch_count || 0} branches • ${r.size_kb || 0} KB`;
+
+            // Settings form
+            document.getElementById('gitd-set-desc').value = r.description || '';
+            document.getElementById('gitd-set-vis').value = r.visibility || 'private';
+            document.getElementById('gitd-set-autodeploy').checked = !!r.auto_deploy;
+            const tagsStr = r.labels ? Object.entries(r.labels).map(([k, v]) => `${k}=${v}`).join(', ') : '';
+            document.getElementById('gitd-set-tags').value = tagsStr;
+
+            // CLI Setup commands
+            const cliEl = document.getElementById('gitd-cli-commands');
+            if (cliEl) {
+                cliEl.innerText = `# Clone repository via ProCloud Smart HTTP\ngit clone ${r.clone_url}\ncd ${r.name}\n\n# Push commits (automatically triggers CI/CD when enabled)\ngit add .\ngit commit -m "feat: update app"\ngit push origin ${r.default_branch || 'main'}`;
+            }
+        }
+
+        function switchGitSubTab(subtab) {
+            document.querySelectorAll('.gitd-subnav-tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.gitsubtab === subtab);
+            });
+            document.querySelectorAll('.gitd-subcontent').forEach(c => {
+                c.classList.toggle('active', c.id === `gitd-tab-${subtab}`);
+            });
+        }
+
+        function copyCurrentGitCloneURL() {
+            if (!currentGitRepo || !currentGitRepo.clone_url) return;
+            copyText(currentGitRepo.clone_url, 'Clone URL');
+        }
+
+        async function loadGitBranches() {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/branches`);
+            if (!res.ok) return;
+            const branches = await res.json() || [];
+            const sel = document.getElementById('gitd-branch-select');
+            if (sel) {
+                if (branches.length === 0) {
+                    sel.innerHTML = `<option value="${escapeHtml(currentGitBranch)}">${escapeHtml(currentGitBranch)}</option>`;
+                } else {
+                    sel.innerHTML = branches.map(b => `<option value="${escapeHtml(b.name)}" ${b.name === currentGitBranch ? 'selected' : ''}>${escapeHtml(b.name)}${b.is_default ? ' (default)' : ''}</option>`).join('');
+                }
+            }
+            const tbody = document.getElementById('gitd-branches-tbody');
+            if (tbody) {
+                if (branches.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:14px; color:var(--pg-text-muted);">No branches yet (empty repository).</td></tr>';
+                } else {
+                    tbody.innerHTML = branches.map(b => `
+                        <tr>
+                            <td><code>${escapeHtml(b.name)}</code> ${b.is_default ? '<span class="pill pill-blue" style="font-size:9px;">DEFAULT</span>' : ''}</td>
+                            <td><code style="font-size:11px; color:var(--pg-text-muted);">${escapeHtml(b.commit_sha || '-')}</code></td>
+                            <td style="text-align:right;">
+                                ${b.is_default ? '' : `<button class="btn btn-xs btn-outline-rose rbac-write-only" onclick="deleteGitBranchFromUI('${escapeHtml(b.name)}')">Delete</button>`}
+                            </td>
+                        </tr>`).join('');
+                }
+            }
+        }
+
+        function onGitBranchChange(branch) {
+            currentGitBranch = branch;
+            currentGitPath = '';
+            document.getElementById('gitd-branch-pill').innerText = branch;
+            loadGitTreeAndFiles();
+            loadGitCommits();
+        }
+
+        async function loadGitTreeAndFiles(subPath) {
+            if (!currentGitRepo) return;
+            if (subPath !== undefined) currentGitPath = subPath;
+            const bc = document.getElementById('gitd-path-breadcrumb');
+            if (bc) {
+                const parts = currentGitPath ? currentGitPath.split('/') : [];
+                let html = `<a href="javascript:void(0)" style="color:var(--pg-blue-600);" onclick="loadGitTreeAndFiles('')">root</a>`;
+                let acc = '';
+                parts.forEach(p => {
+                    acc = acc ? `${acc}/${p}` : p;
+                    const target = acc;
+                    html += ` / <a href="javascript:void(0)" style="color:var(--pg-blue-600);" onclick="loadGitTreeAndFiles('${escapeHtml(target)}')">${escapeHtml(p)}</a>`;
+                });
+                bc.innerHTML = html;
+            }
+
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/tree?ref=${encodeURIComponent(currentGitBranch)}&path=${encodeURIComponent(currentGitPath)}`);
+            const tbody = document.getElementById('gitd-tree-tbody');
+            if (!tbody) return;
+            if (!res.ok) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--pg-text-muted);">No files in branch yet. Click "+ New / Commit File" to push code.</td></tr>';
+                return;
+            }
+            const entries = await res.json() || [];
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--pg-text-muted);">Empty repository or directory. Click "+ New / Commit File" to add a file.</td></tr>';
+                document.getElementById('gitd-file-viewer-box').style.display = 'none';
+                return;
+            }
+
+            // Sort directories first, then files
+            entries.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : (a.type === 'tree' ? -1 : 1)));
+            tbody.innerHTML = entries.map(e => {
+                const isDir = e.type === 'tree';
+                const icon = isDir
+                    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--pg-amber);"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
+                    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--pg-blue-600);"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/></svg>';
+                const clickFn = isDir
+                    ? `loadGitTreeAndFiles('${escapeHtml(e.path)}')`
+                    : `viewGitFile('${escapeHtml(e.path)}')`;
+                const sizeText = isDir ? '-' : (e.size ? `${e.size} B` : '0 B');
+                return `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            ${icon}
+                            <a href="javascript:void(0)" style="font-weight:600; color:var(--pg-text); text-decoration:none;" onclick="${clickFn}">${escapeHtml(e.name)}${isDir ? '/' : ''}</a>
+                        </div>
+                    </td>
+                    <td><span class="pill ${isDir ? 'pill-amber' : 'pill-slate'}" style="font-size:10px;">${escapeHtml(e.type)}</span></td>
+                    <td><code style="font-size:11px; color:var(--pg-text-muted);">${escapeHtml((e.sha || '').substring(0, 10))}</code></td>
+                    <td style="font-size:12px; color:var(--pg-text-secondary);">${sizeText}</td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-xs btn-outline-primary" onclick="${clickFn}">${isDir ? 'Open' : 'View'}</button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            // Auto-preview README.md or Containerfile on root load
+            const readme = entries.find(e => e.type === 'blob' && e.name.toLowerCase() === 'readme.md');
+            const cf = entries.find(e => e.type === 'blob' && e.name === 'Containerfile');
+            if (readme) viewGitFile(readme.path);
+            else if (cf) viewGitFile(cf.path);
+        }
+
+        async function viewGitFile(filePath) {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/blob?ref=${encodeURIComponent(currentGitBranch)}&path=${encodeURIComponent(filePath)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            currentGitViewerPath = data.path || filePath;
+            currentGitViewerContent = data.content || '';
+            document.getElementById('gitd-viewer-filepath').innerText = currentGitViewerPath;
+            document.getElementById('gitd-viewer-code').innerText = currentGitViewerContent;
+            document.getElementById('gitd-file-viewer-box').style.display = 'block';
+        }
+
+        function openCommitGitFileModal() {
+            document.getElementById('git-commit-path').value = currentGitPath ? `${currentGitPath}/newfile.txt` : 'README.md';
+            document.getElementById('git-commit-branch').value = currentGitBranch || 'main';
+            document.getElementById('git-commit-content').value = '';
+            document.getElementById('git-commit-message').value = '';
+            openModal('git-commit-file-modal');
+        }
+
+        function editCurrentGitFile() {
+            document.getElementById('git-commit-path').value = currentGitViewerPath || 'README.md';
+            document.getElementById('git-commit-branch').value = currentGitBranch || 'main';
+            document.getElementById('git-commit-content').value = currentGitViewerContent || '';
+            document.getElementById('git-commit-message').value = `Update ${currentGitViewerPath}`;
+            openModal('git-commit-file-modal');
+        }
+
+        async function submitCommitGitFile() {
+            if (!currentGitRepo) return;
+            const path = document.getElementById('git-commit-path').value.trim();
+            const branch = document.getElementById('git-commit-branch').value.trim() || currentGitBranch;
+            const content = document.getElementById('git-commit-content').value;
+            const message = document.getElementById('git-commit-message').value.trim() || `Update ${path}`;
+            if (!path) { showToast('File path is required', 'error'); return; }
+
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/files`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ path, branch, content, message })
+            });
+            if (!res.ok) {
+                showToast('Commit failed: ' + await res.text(), 'error');
+                return;
+            }
+            closeModal('git-commit-file-modal');
+            showToast(`Committed '${path}' to branch '${branch}'`, 'success');
+            await openGitRepoDetails(currentGitRepo.id);
+            viewGitFile(path);
+        }
+
+        async function loadGitCommits() {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/commits?ref=${encodeURIComponent(currentGitBranch)}&limit=40`);
+            const tbody = document.getElementById('gitd-commits-tbody');
+            if (!tbody || !res.ok) return;
+            const commits = await res.json() || [];
+            if (commits.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--pg-text-muted);">No commits on this branch yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = commits.map(c => `
+                <tr>
+                    <td><code style="color:var(--pg-blue-600); font-weight:700;">${escapeHtml(c.short_sha)}</code></td>
+                    <td style="font-weight:600; color:var(--pg-text);">${escapeHtml(c.message)}</td>
+                    <td style="color:var(--pg-text-secondary);">${escapeHtml(c.author)}</td>
+                    <td style="color:var(--pg-text-muted);">${c.timestamp ? new Date(c.timestamp).toLocaleString() : '-'}</td>
+                </tr>`).join('');
+        }
+
+        async function createGitBranchFromUI() {
+            if (!currentGitRepo) return;
+            const name = document.getElementById('gitd-new-branch-name')?.value.trim();
+            if (!name) { showToast('Branch name is required', 'error'); return; }
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/branches`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, from_ref: currentGitBranch })
+            });
+            if (!res.ok) {
+                showToast('Failed creating branch: ' + await res.text(), 'error');
+                return;
+            }
+            document.getElementById('gitd-new-branch-name').value = '';
+            showToast(`Branch '${name}' created`, 'success');
+            loadGitBranches();
+        }
+
+        async function deleteGitBranchFromUI(branch) {
+            if (!currentGitRepo || !confirm(`Delete branch '${branch}'?`)) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/branches/${encodeURIComponent(branch)}`, { method: 'DELETE' });
+            if (!res.ok) {
+                showToast('Failed deleting branch: ' + await res.text(), 'error');
+                return;
+            }
+            showToast(`Branch '${branch}' deleted`, 'success');
+            loadGitBranches();
+        }
+
+        async function loadGitWebhooks() {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/webhooks`);
+            const tbody = document.getElementById('gitd-webhooks-tbody');
+            if (!tbody || !res.ok) return;
+            const hooks = await res.json() || [];
+            if (hooks.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px; color:var(--pg-text-muted);">No webhooks configured. Auto-Deploy runs natively on git push.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = hooks.map(h => `
+                <tr>
+                    <td><code style="font-size:11px; word-break:break-all;">${escapeHtml(h.url)}</code></td>
+                    <td><span class="pill pill-blue" style="font-size:10px;">${escapeHtml(h.events || 'push')}</span></td>
+                    <td>${h.last_status ? `<span class="pill ${h.last_status < 400 ? 'pill-emerald' : 'pill-rose'}">${h.last_status}</span>` : '<span class="pill pill-slate">Never</span>'}</td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-xs rbac-write-only" onclick="testGitWebhook('${escapeHtml(h.id)}')">Test</button>
+                        <button class="btn btn-xs btn-outline-rose rbac-write-only" onclick="deleteGitWebhook('${escapeHtml(h.id)}')">Delete</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function submitCreateGitWebhook() {
+            if (!currentGitRepo) return;
+            const url = document.getElementById('new-git-hook-url')?.value.trim();
+            const secret = document.getElementById('new-git-hook-secret')?.value.trim();
+            if (!url) { showToast('Webhook URL is required', 'error'); return; }
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/webhooks`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url, secret, events: 'push' })
+            });
+            if (!res.ok) { showToast('Failed creating webhook: ' + await res.text(), 'error'); return; }
+            closeModal('create-git-webhook-modal');
+            document.getElementById('new-git-hook-url').value = '';
+            document.getElementById('new-git-hook-secret').value = '';
+            showToast('Webhook added', 'success');
+            loadGitWebhooks();
+        }
+
+        async function testGitWebhook(wid) {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/webhooks/${encodeURIComponent(wid)}/test`, { method: 'POST' });
+            if (res.ok) {
+                const d = await res.json();
+                showToast(`Webhook test delivered (HTTP ${d.status_code})`, d.status_code < 400 ? 'success' : 'error');
+                loadGitWebhooks();
+            }
+        }
+
+        async function deleteGitWebhook(wid) {
+            if (!currentGitRepo) return;
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}/webhooks/${encodeURIComponent(wid)}`, { method: 'DELETE' });
+            if (res.ok) { showToast('Webhook deleted', 'success'); loadGitWebhooks(); }
+        }
+
+        async function saveGitRepoSettings() {
+            if (!currentGitRepo) return;
+            const description = document.getElementById('gitd-set-desc').value.trim();
+            const visibility = document.getElementById('gitd-set-vis').value;
+            const auto_deploy = !!document.getElementById('gitd-set-autodeploy').checked;
+            const labels = parseTagsStringToMap(document.getElementById('gitd-set-tags').value || '');
+            const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(currentGitRepo.id)}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ description, visibility, auto_deploy, labels })
+            });
+            if (!res.ok) { showToast('Failed saving settings: ' + await res.text(), 'error'); return; }
+            currentGitRepo = await res.json();
+            renderGitRepoDetailsHeader();
+            showToast('Repository settings saved', 'success');
+        }
+
+        async function deployGitRepoByID(id, name) {
+            showToast(`Building & deploying '${name}' from ProGit repository...`, 'info');
+            try {
+                const res = await authFetch(`/api/v1/git/repos/${encodeURIComponent(id)}/deploy`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target_type: 'container' })
+                });
+                if (!res.ok) {
+                    showToast('Build & Deploy failed: ' + await res.text(), 'error');
+                    return;
+                }
+                const run = await res.json();
+                if (run.status === 'SUCCESS') {
+                    showToast(`Pipeline '${run.name}' succeeded from ProGit repo!`, 'success');
+                } else {
+                    showToast(`Pipeline '${run.name}' finished with status: ${run.status}`, 'error');
+                }
+            } catch (err) {
+                showToast('Deploy error: ' + err.message, 'error');
+            }
+        }
+
+        function deployCurrentGitRepo() {
+            if (!currentGitRepo) return;
+            deployGitRepoByID(currentGitRepo.id, currentGitRepo.name);
+        }
+
+        async function openGitTokensModal() {
+            document.getElementById('git-new-token-banner').style.display = 'none';
+            openModal('git-tokens-modal');
+            await loadGitTokens();
+        }
+
+        async function loadGitTokens() {
+            const res = await authFetch('/api/v1/git/tokens');
+            const tbody = document.getElementById('git-tokens-tbody');
+            if (!tbody || !res.ok) return;
+            const tokens = await res.json() || [];
+            if (tokens.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:16px; color:var(--pg-text-muted);">No Personal Access Tokens generated yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = tokens.map(t => `
+                <tr>
+                    <td style="font-weight:600;">${escapeHtml(t.name)}</td>
+                    <td><code>${escapeHtml(t.token_prefix)}...</code></td>
+                    <td><span class="pill pill-blue" style="font-size:10px;">${escapeHtml(t.scopes)}</span></td>
+                    <td style="text-align:right;">
+                        <button class="btn btn-xs btn-outline-rose" onclick="revokeGitToken('${escapeHtml(t.id)}')">Revoke</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        async function createGitAccessToken() {
+            const name = document.getElementById('new-git-token-name')?.value.trim();
+            if (!name) { showToast('Token label is required', 'error'); return; }
+            const res = await authFetch('/api/v1/git/tokens', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, scopes: 'repo:write' })
+            });
+            if (!res.ok) { showToast('Failed creating token: ' + await res.text(), 'error'); return; }
+            const d = await res.json();
+            document.getElementById('new-git-token-name').value = '';
+            document.getElementById('git-new-token-value').innerText = d.raw_token;
+            document.getElementById('git-new-token-banner').style.display = 'block';
+            await loadGitTokens();
+        }
+
+        async function revokeGitToken(id) {
+            const res = await authFetch(`/api/v1/git/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            if (res.ok) { showToast('Access Token revoked', 'success'); loadGitTokens(); }
+        }
+
+        async function launchProGitOSSFromGitTab() {
+            await launchProGitOSS();
+            await fetchGitServiceData();
+        }
+
+        async function populateWorkflowProGitRepos() {
+            const sel = document.getElementById('wf-progit-repo-select');
+            if (!sel) return;
+            try {
+                const res = await authFetch('/api/v1/git/repos');
+                if (!res.ok) return;
+                const repos = await res.json() || [];
+                sel.innerHTML = '<option value="">-- Choose from ProCloud Git Service (or enter URL below) --</option>' +
+                    repos.map(r => `<option value="${escapeHtml(r.clone_url)}" data-branch="${escapeHtml(r.default_branch || 'main')}" data-name="${escapeHtml(r.name)}">${escapeHtml(r.full_name)} (${escapeHtml(r.default_branch || 'main')})</option>`).join('');
+            } catch (e) {}
+        }
+
+        function onSelectWorkflowProGitRepo(cloneUrl) {
+            if (!cloneUrl) return;
+            const sel = document.getElementById('wf-progit-repo-select');
+            const opt = sel && sel.selectedOptions && sel.selectedOptions[0];
+            const branch = opt ? (opt.getAttribute('data-branch') || 'main') : 'main';
+            const repoName = opt ? (opt.getAttribute('data-name') || '') : '';
+            document.getElementById('wf-git-url').value = cloneUrl;
+            document.getElementById('wf-git-branch').value = branch;
+            if (repoName && !document.getElementById('wf-input-name').value) {
+                document.getElementById('wf-input-name').value = repoName;
+                if (typeof syncWorkflowImageTag === 'function') syncWorkflowImageTag(repoName);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // Database as a Service (DBaaS) Controller
+        // -------------------------------------------------------------
+        let allDBClusters = [];
+        let dbaasEnginesCatalog = {};
+        let selectedDBEngine = 'postgresql';
+        let selectedDBTopology = 'single';
+        let currentDBCluster = null;
+
+        const defaultDBEnginesFallback = {
+            postgresql: { id: 'postgresql', display_name: 'PostgreSQL', versions: ['16-alpine', '15-alpine', '14-alpine'], default_user: 'postgres', default_db: 'appdb', recommended_ha_nodes: 2, sample_queries: ['SELECT version();', 'SELECT current_database();'] },
+            mysql: { id: 'mysql', display_name: 'MySQL', versions: ['8.4', '8.0', 'mariadb:11'], default_user: 'admin', default_db: 'appdb', recommended_ha_nodes: 2, sample_queries: ['SELECT VERSION();', 'SHOW DATABASES;'] },
+            mongodb: { id: 'mongodb', display_name: 'MongoDB', versions: ['7', '6', 'latest'], default_user: 'mongoadmin', default_db: 'appdb', recommended_ha_nodes: 3, sample_queries: ['db.adminCommand({ ping: 1 })', 'rs.status()'] },
+            redis: { id: 'redis', display_name: 'Redis', versions: ['7-alpine', '6.2-alpine', 'latest'], default_user: 'default', default_db: '0', recommended_ha_nodes: 3, sample_queries: ['PING', 'INFO replication', 'DBSIZE'] }
+        };
+
+        async function loadDBaaSEngines() {
+            dbaasEnginesCatalog = Object.assign({}, defaultDBEnginesFallback);
+            try {
+                const res = await authFetch('/api/v1/dbaas/engines');
+                if (res.ok) {
+                    const list = await res.json();
+                    (list || []).forEach(e => { dbaasEnginesCatalog[e.id] = e; });
+                }
+            } catch (e) {}
+        }
+
+        async function fetchDBaaSClusters() {
+            try {
+                await loadDBaaSEngines();
+                const res = await authFetch('/api/v1/dbaas/clusters');
+                if (!res.ok) return;
+                allDBClusters = await res.json() || [];
+
+                const badge = document.getElementById('tab-badge-dbaas');
+                if (badge) badge.innerText = allDBClusters.length;
+
+                let totalNodes = 0, haCount = 0, totalBackups = 0;
+                allDBClusters.forEach(c => {
+                    totalNodes += (c.node_count || 0);
+                    if (c.topology === 'multi-node') haCount++;
+                    totalBackups += (c.backup_count || 0);
+                });
+                document.getElementById('stat-dbaas-clusters').innerText = allDBClusters.length;
+                document.getElementById('stat-dbaas-nodes').innerText = totalNodes;
+                document.getElementById('stat-dbaas-ha').innerText = haCount;
+                document.getElementById('stat-dbaas-backups').innerText = totalBackups;
+
+                filterAndRenderDBClusters();
+            } catch (err) {
+                console.error('fetchDBaaSClusters error:', err);
+            }
+        }
+
+        function filterAndRenderDBClusters() {
+            const tbody = document.getElementById('dbaas-clusters-table-body');
+            if (!tbody) return;
+            const search = (document.getElementById('dbaas-search-input')?.value || '').toLowerCase().trim();
+            const engFilter = (document.getElementById('dbaas-engine-filter')?.value || '').toLowerCase().trim();
+            const topoFilter = (document.getElementById('dbaas-topo-filter')?.value || '').toLowerCase().trim();
+
+            const filtered = (allDBClusters || []).filter(c => {
+                if (engFilter && (c.engine || '').toLowerCase() !== engFilter) return false;
+                if (topoFilter && (c.topology || '').toLowerCase() !== topoFilter) return false;
+                if (search) {
+                    const hay = `${c.name} ${c.engine} ${c.version} ${c.topology} ${c.id} ${c.dns_endpoint || ''}`.toLowerCase();
+                    const tagHit = typeof matchesTagSearch === 'function' ? matchesTagSearch(c.labels, search) : false;
+                    if (!hay.includes(search) && !tagHit) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--pg-text-muted);">No database clusters found. Click "+ Create Database Cluster" to deploy PostgreSQL, MySQL, MongoDB, or Redis.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(c => {
+                const isMulti = c.topology === 'multi-node';
+                const topoPill = isMulti
+                    ? `<span class="pill pill-purple">Multi-Node HA (${c.node_count} nodes)</span>`
+                    : `<span class="pill pill-slate">Single-Node (1)</span>`;
+                const statusClass = c.status === 'running' ? 'pill-emerald' : (c.status === 'stopped' ? 'pill-slate' : 'pill-amber');
+                const netServices = [
+                    c.dns_endpoint ? `<span class="pill pill-blue" style="font-size:10px;">DNS: ${escapeHtml(c.dns_endpoint)}</span>` : '',
+                    c.lb_endpoint ? `<span class="pill pill-purple" style="font-size:10px;">LB: ${escapeHtml(c.lb_endpoint)}</span>` : ''
+                ].filter(Boolean).join(' ');
+                const tagsHtml = typeof renderTagBadges === 'function' ? renderTagBadges(c.labels) : '';
+
+                return `
+                <tr>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:2px;">
+                            <a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700; text-decoration:none;" onclick="openDBClusterDetails('${escapeHtml(c.id)}')">${escapeHtml(c.name)}</a>
+                            ${tagsHtml}
+                        </div>
+                    </td>
+                    <td><span class="pill pill-blue" style="font-weight:700;">${escapeHtml(c.engine)}</span> <code style="font-size:11px;">${escapeHtml(c.version)}</code></td>
+                    <td>${topoPill}</td>
+                    <td><code style="font-size:11px; color:var(--pg-blue-600);">localhost:${c.port}</code>${c.read_port ? ` <span style="font-size:10px; color:var(--pg-text-muted);">(RO :${c.read_port})</span>` : ''}</td>
+                    <td>${netServices || '<span style="font-size:11px; color:var(--pg-text-muted);">Direct Port</span>'}</td>
+                    <td><span class="pill ${statusClass}">${escapeHtml(c.status)}</span></td>
+                    <td style="text-align:right;">
+                        <div style="display:inline-flex; gap:6px;">
+                            <button class="btn btn-sm btn-outline-primary" onclick="openDBClusterDetails('${escapeHtml(c.id)}')">Inspect</button>
+                            <button class="btn btn-sm btn-outline-rose rbac-write-only" onclick="deleteDBCluster('${escapeHtml(c.id)}', '${escapeHtml(c.name)}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function openCreateDBaaSModal(engine) {
+            await loadDBaaSEngines();
+            openModal('create-dbaas-cluster-modal');
+            selectDBaaSEngine(engine || 'postgresql');
+            selectDBaaSTopology('single');
+        }
+
+        function selectDBaaSEngine(engine) {
+            selectedDBEngine = engine || 'postgresql';
+            const spec = dbaasEnginesCatalog[selectedDBEngine] || defaultDBEnginesFallback.postgresql;
+            document.querySelectorAll('.dbaas-eng-btn').forEach(btn => {
+                const active = btn.dataset.eng === selectedDBEngine;
+                btn.style.background = active ? '#eff6ff' : '#ffffff';
+                btn.style.borderColor = active ? 'var(--pg-blue-600)' : 'var(--pg-border)';
+                btn.style.color = active ? 'var(--pg-blue-600)' : 'var(--pg-text)';
+                btn.style.fontWeight = active ? '700' : '600';
+            });
+            const verSel = document.getElementById('new-db-version');
+            if (verSel) {
+                verSel.innerHTML = (spec.versions || ['latest']).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+            }
+            const userEl = document.getElementById('new-db-user');
+            if (userEl) userEl.value = spec.default_user || 'admin';
+            const dbEl = document.getElementById('new-db-dbname');
+            if (dbEl) dbEl.value = spec.default_db || 'appdb';
+            const nodeSel = document.getElementById('new-db-nodecount');
+            if (nodeSel && spec.recommended_ha_nodes) nodeSel.value = String(spec.recommended_ha_nodes);
+        }
+
+        function selectDBaaSTopology(topo) {
+            selectedDBTopology = topo === 'multi-node' ? 'multi-node' : 'single';
+            const sCard = document.getElementById('card-db-topo-single');
+            const mCard = document.getElementById('card-db-topo-multi');
+            const isMulti = selectedDBTopology === 'multi-node';
+            if (sCard) {
+                sCard.style.border = !isMulti ? '2px solid var(--pg-blue-600)' : '1px solid var(--pg-border)';
+                sCard.style.background = !isMulti ? '#f0f7ff' : '#ffffff';
+            }
+            if (mCard) {
+                mCard.style.border = isMulti ? '2px solid var(--pg-blue-600)' : '1px solid var(--pg-border)';
+                mCard.style.background = isMulti ? '#f0f7ff' : '#ffffff';
+            }
+            const ncGroup = document.getElementById('new-db-nodecount-group');
+            if (ncGroup) ncGroup.style.display = isMulti ? 'block' : 'none';
+            const lbWrap = document.getElementById('new-db-lb-wrap');
+            if (lbWrap) lbWrap.style.display = isMulti ? 'flex' : 'none';
+        }
+
+        async function submitCreateDBaaSCluster() {
+            const name = document.getElementById('new-db-name')?.value.trim();
+            if (!name) { showToast('Cluster name is required', 'error'); return; }
+            const version = document.getElementById('new-db-version')?.value || '';
+            const nodeCount = selectedDBTopology === 'multi-node'
+                ? parseInt(document.getElementById('new-db-nodecount')?.value || '3', 10)
+                : 1;
+            const databaseName = document.getElementById('new-db-dbname')?.value.trim() || 'appdb';
+            const username = document.getElementById('new-db-user')?.value.trim() || '';
+            const password = document.getElementById('new-db-pass')?.value || '';
+            const port = parseInt(document.getElementById('new-db-port')?.value || '0', 10) || 0;
+            const enableDNS = !!document.getElementById('new-db-dns')?.checked;
+            const enableLB = selectedDBTopology === 'multi-node' && !!document.getElementById('new-db-lb')?.checked;
+            const labels = parseTagsStringToMap(document.getElementById('new-db-tags')?.value || '');
+
+            const res = await authFetch('/api/v1/dbaas/clusters', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name, engine: selectedDBEngine, version, topology: selectedDBTopology,
+                    node_count: nodeCount, database_name: databaseName, username, password,
+                    port, enable_dns: enableDNS, enable_lb: enableLB, labels
+                })
+            });
+            if (!res.ok) {
+                showToast('Failed creating database cluster: ' + await res.text(), 'error');
+                return;
+            }
+            const created = await res.json();
+            closeModal('create-dbaas-cluster-modal');
+            document.getElementById('new-db-name').value = '';
+            document.getElementById('new-db-pass').value = '';
+            showToast(`Provisioned ${created.engine} (${created.topology}) cluster '${created.name}'`, 'success');
+            await fetchDBaaSClusters();
+            openDBClusterDetails(created.id);
+        }
+
+        async function openDBClusterDetails(id) {
+            await loadDBaaSEngines();
+            switchTab('dbaas-details');
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(id)}`);
+            if (!res.ok) { showToast('Failed loading DB cluster: ' + await res.text(), 'error'); return; }
+            currentDBCluster = await res.json();
+            renderDBClusterDetails();
+            switchDBaaSSubTab('overview');
+            loadCurrentDBBackups();
+        }
+
+        function renderDBClusterDetails() {
+            const c = currentDBCluster;
+            if (!c) return;
+            document.getElementById('dbd-title-name').innerText = c.name;
+            document.getElementById('dbd-engine-pill').innerText = `${c.engine} ${c.version}`;
+            document.getElementById('dbd-topo-pill').innerText = c.topology === 'multi-node' ? `Multi-Node HA (${c.node_count} nodes)` : 'Single-Node (1)';
+            const stPill = document.getElementById('dbd-status-pill');
+            stPill.innerText = c.status;
+            stPill.className = `pill ${c.status === 'running' ? 'pill-emerald' : (c.status === 'stopped' ? 'pill-slate' : 'pill-amber')}`;
+
+            document.getElementById('dbd-port-lbl').innerText = `:${c.port}`;
+            document.getElementById('dbd-net-lbl').innerText = c.network_name || 'procloud-db-net';
+            document.getElementById('dbd-secret-lbl').innerText = c.secret_name || '-';
+
+            document.getElementById('dbd-uri-primary').innerText = c.connection_uri || '-';
+            const roGroup = document.getElementById('dbd-uri-ro-group');
+            if (c.read_only_uri) {
+                roGroup.style.display = 'block';
+                document.getElementById('dbd-uri-ro').innerText = c.read_only_uri;
+            } else {
+                roGroup.style.display = 'none';
+            }
+
+            document.getElementById('dbd-spec-dbname').innerText = c.database_name || '-';
+            document.getElementById('dbd-spec-user').innerText = c.username || '-';
+            document.getElementById('dbd-spec-pass').innerText = '•••••••••••• (click Reveal Password & URI)';
+            document.getElementById('dbd-spec-dns').innerText = c.dns_endpoint || 'Not configured';
+            document.getElementById('dbd-spec-lb').innerText = c.lb_endpoint || (c.topology === 'multi-node' ? 'Direct node ports' : 'N/A (Single-Node)');
+
+            const spec = dbaasEnginesCatalog[c.engine] || defaultDBEnginesFallback[c.engine] || {};
+            document.getElementById('dbd-arch-summary').innerHTML = `
+                <strong>Engine:</strong> ${escapeHtml(spec.display_name || c.engine)} (${escapeHtml(c.version)})<br>
+                <strong>Topology:</strong> ${c.topology === 'multi-node' ? escapeHtml(spec.multi_node_model || 'Multi-Node HA') : 'Standalone Single-Node Instance'}<br>
+                <strong>Active Nodes:</strong> ${c.node_count} container(s) with persistent Podman Volumes<br>
+                <strong>Secret Vault:</strong> Credentials encrypted in Podman Secret <code>${escapeHtml(c.secret_name)}</code>
+            `;
+            document.getElementById('dbd-spec-tags').innerHTML = renderTagBadges(c.labels, 10) || '<span style="font-size:12px; color:var(--pg-text-muted);">No user tags.</span>';
+
+            document.getElementById('dbd-scale-count').value = String(c.node_count || 1);
+            const nodesTbody = document.getElementById('dbd-nodes-tbody');
+            const nodes = c.nodes || [];
+            nodesTbody.innerHTML = nodes.map(n => `
+                <tr>
+                    <td><a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700;" onclick="openContainerDetails('${escapeHtml(n.name)}')">${escapeHtml(n.name)}</a></td>
+                    <td><span class="pill ${n.role === 'primary' ? 'pill-emerald' : 'pill-purple'}" style="font-size:10px; font-weight:700;">${escapeHtml((n.role || 'primary').toUpperCase())}</span></td>
+                    <td><code style="font-size:11px;">${escapeHtml(n.internal_ip || '127.0.0.1')}</code></td>
+                    <td><code style="font-size:11px; color:var(--pg-blue-600);">:${n.port}</code></td>
+                    <td><a href="javascript:void(0)" style="color:var(--pg-blue-600);" onclick="openVolumeDetails('${escapeHtml(n.volume_name)}')">${escapeHtml(n.volume_name)}</a></td>
+                    <td><span class="pill ${n.status === 'running' ? 'pill-emerald' : 'pill-slate'}">${escapeHtml(n.status)}</span></td>
+                    <td style="text-align:right;">
+                        ${n.role === 'primary' ? '<span style="font-size:11px; color:var(--pg-text-muted);">Active Primary</span>' : `<button class="btn btn-xs btn-outline-primary rbac-write-only" onclick="promoteDBNode('${escapeHtml(n.id)}')">Promote Primary</button>`}
+                    </td>
+                </tr>`).join('');
+
+            // Render Query Presets
+            const presets = spec.sample_queries || ['SELECT version();'];
+            const pBox = document.getElementById('dbd-query-presets');
+            if (pBox) {
+                pBox.innerHTML = presets.map(q => `<button class="btn btn-xs" onclick="document.getElementById('dbd-query-input').value='${escapeHtml(q)}'">${escapeHtml(q)}</button>`).join('');
+            }
+            if (presets.length > 0 && !document.getElementById('dbd-query-input').value) {
+                document.getElementById('dbd-query-input').value = presets[0];
+            }
+        }
+
+        function switchDBaaSSubTab(subtab) {
+            document.querySelectorAll('.dbd-subnav-tab').forEach(t => t.classList.toggle('active', t.dataset.dbsubtab === subtab));
+            document.querySelectorAll('.dbd-subcontent').forEach(c => c.classList.toggle('active', c.id === `dbd-tab-${subtab}`));
+        }
+
+        async function revealCurrentDBCredentials() {
+            if (!currentDBCluster) return;
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/credentials`);
+            if (!res.ok) return;
+            const creds = await res.json();
+            document.getElementById('dbd-spec-pass').innerText = creds.password || '';
+            document.getElementById('dbd-uri-primary').innerText = creds.connection_uri || '';
+            if (creds.read_only_uri) document.getElementById('dbd-uri-ro').innerText = creds.read_only_uri;
+            showToast('Credentials loaded from ProCloud Secrets Vault', 'success');
+        }
+
+        async function controlCurrentDBCluster(action) {
+            if (!currentDBCluster) return;
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/${action}`, { method: 'POST' });
+            if (!res.ok) { showToast(`Failed to ${action} cluster: ` + await res.text(), 'error'); return; }
+            currentDBCluster = await res.json();
+            renderDBClusterDetails();
+            showToast(`Database cluster '${currentDBCluster.name}' ${action}ed`, 'success');
+        }
+
+        async function scaleCurrentDBCluster() {
+            if (!currentDBCluster) return;
+            const nodeCount = parseInt(document.getElementById('dbd-scale-count').value || '1', 10);
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/scale`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ node_count: nodeCount })
+            });
+            if (!res.ok) { showToast('Scale failed: ' + await res.text(), 'error'); return; }
+            currentDBCluster = await res.json();
+            renderDBClusterDetails();
+            showToast(`Scaled '${currentDBCluster.name}' to ${currentDBCluster.node_count} node(s)`, 'success');
+        }
+
+        async function promoteDBNode(nodeId) {
+            if (!currentDBCluster) return;
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/nodes/${encodeURIComponent(nodeId)}/promote`, { method: 'POST' });
+            if (!res.ok) { showToast('Promote failed: ' + await res.text(), 'error'); return; }
+            currentDBCluster = await res.json();
+            renderDBClusterDetails();
+            showToast('Replica node promoted to Primary', 'success');
+        }
+
+        async function loadCurrentDBBackups() {
+            if (!currentDBCluster) return;
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/backups`);
+            const tbody = document.getElementById('dbd-backups-tbody');
+            if (!tbody || !res.ok) return;
+            const list = await res.json() || [];
+            if (list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--pg-text-muted);">No backups taken yet. Click "+ Trigger Backup Now" to create a snapshot.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(b => `
+                <tr>
+                    <td><code>${escapeHtml(b.id)}</code></td>
+                    <td><span class="pill pill-emerald">${escapeHtml(b.status)}</span></td>
+                    <td>${b.size_kb || 0} KB</td>
+                    <td><code style="font-size:11px;">${escapeHtml(b.storage_path)}</code></td>
+                    <td>${escapeHtml(b.triggered_by)}</td>
+                    <td>${b.created_at ? new Date(b.created_at).toLocaleString() : '-'}</td>
+                </tr>`).join('');
+        }
+
+        async function triggerCurrentDBBackup() {
+            if (!currentDBCluster) return;
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/backups`, { method: 'POST' });
+            if (!res.ok) { showToast('Backup failed: ' + await res.text(), 'error'); return; }
+            showToast('Database snapshot backup completed', 'success');
+            loadCurrentDBBackups();
+        }
+
+        async function execCurrentDBQuery() {
+            if (!currentDBCluster) return;
+            const cmd = document.getElementById('dbd-query-input')?.value.trim();
+            if (!cmd) return;
+            const outEl = document.getElementById('dbd-query-output');
+            if (outEl) outEl.innerText = 'Executing query against primary node...';
+            const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(currentDBCluster.id)}/query`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ command: cmd })
+            });
+            if (!res.ok) {
+                if (outEl) outEl.innerText = 'Error: ' + await res.text();
+                return;
+            }
+            const d = await res.json();
+            if (outEl) outEl.innerText = d.output || '(no output)';
+        }
+
+        function deleteDBCluster(id, name) {
+            promptConfirmAction({
+                action: 'delete',
+                itemType: 'Database Cluster',
+                name: name || id,
+                id: id,
+                warning: 'This will permanently delete all database cluster nodes, persistent Podman volumes, Secret Vault credentials, and any attached L4 Load Balancer or DNS records.',
+                onConfirm: async () => {
+                    const res = await authFetch(`/api/v1/dbaas/clusters/${encodeURIComponent(id)}?delete_volumes=true`, { method: 'DELETE' });
+                    if (!res.ok) { showToast('Delete failed: ' + await res.text(), 'error'); return; }
+                    showToast(`Database cluster '${name || id}' deleted`, 'success');
+                    if (currentTab === 'dbaas-details') switchTab('dbaas');
+                    fetchDBaaSClusters();
+                }
+            });
+        }
+
+        function deleteCurrentDBCluster() {
+            if (!currentDBCluster) return;
+            deleteDBCluster(currentDBCluster.id, currentDBCluster.name);
         }
 
     </script>

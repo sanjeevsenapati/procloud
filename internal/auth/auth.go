@@ -271,6 +271,18 @@ func (s *Service) Login(ctx context.Context, username, password string) (string,
 	return token, user, nil
 }
 
+// VerifyCredentials checks username and password without creating a session or mutating last_login_at.
+func (s *Service) VerifyCredentials(ctx context.Context, username, password string) (*protocol.User, bool) {
+	user, err := s.userRepo.GetUserByUsername(ctx, username)
+	if err != nil || user == nil || user.Status == "suspended" {
+		return nil, false
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		return nil, false
+	}
+	return user, true
+}
+
 func (s *Service) generateToken(user *protocol.User) (string, error) {
 	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
 	claims := Claims{

@@ -40,13 +40,16 @@ type DNSService interface {
 }
 
 type Service struct {
-	repo      repository.LoadBalancerRepository
-	runtime   podman.ContainerRuntime
-	confDir   string
-	dnsSvc    DNSService
-	mu        sync.Mutex
-	metricsMu sync.RWMutex
-	metrics   map[string]*lbMetricsTracker
+	repo          repository.LoadBalancerRepository
+	runtime       podman.ContainerRuntime
+	confDir       string
+	dnsSvc        DNSService
+	dbaasSvc      DBaaSClusterResolver
+	mu            sync.Mutex
+	metricsMu     sync.RWMutex
+	metrics       map[string]*lbMetricsTracker
+	proxyMu       sync.Mutex
+	activeProxies map[string]*lbRuntimeProxy
 }
 
 func (s *Service) SetDNSService(dnsSvc DNSService) {
@@ -71,12 +74,14 @@ func NewService(
 	}
 
 	svc := &Service{
-		repo:    repo,
-		runtime: runtime,
-		confDir: confDir,
-		metrics: make(map[string]*lbMetricsTracker),
+		repo:          repo,
+		runtime:       runtime,
+		confDir:       confDir,
+		metrics:       make(map[string]*lbMetricsTracker),
+		activeProxies: make(map[string]*lbRuntimeProxy),
 	}
 	_ = svc.ensureDefaultCertificate()
+	svc.SyncAllProxies(context.Background())
 	return svc
 }
 
@@ -257,6 +262,8 @@ func (s *Service) DeleteLoadBalancer(ctx context.Context, id string) error {
 	s.metricsMu.Lock()
 	delete(s.metrics, id)
 	s.metricsMu.Unlock()
+
+	s.stopLBProxy(id)
 
 	// Remove config file
 	confFile := filepath.Join(s.confDir, fmt.Sprintf("%s.conf", lb.ID))
@@ -450,7 +457,7 @@ func (s *Service) DeletePool(ctx context.Context, lbID, poolID string) error {
 // -------------------------------------------------------------
 
 func (s *Service) AttachMember(ctx context.Context, lbID, poolID string, req protocol.AttachMemberRequest) (*protocol.LBMember, error) {
-	if req.Port <= 0 || req.Port > 65535 {
+	if req.Port < 0 || req.Port > 65535 {
 		return nil, fmt.Errorf("invalid member port %d", req.Port)
 	}
 	if req.TargetType == "" {
@@ -460,12 +467,21 @@ func (s *Service) AttachMember(ctx context.Context, lbID, poolID string, req pro
 		req.Weight = 1
 	}
 
-	memberIP := req.IP
-	if memberIP == "" && req.TargetRef != "" {
-		resolvedIP, err := s.ResolveTargetIP(ctx, req.TargetType, req.TargetRef)
-		if err == nil && resolvedIP != "" {
-			memberIP = resolvedIP
+	memberIP := strings.TrimSpace(req.IP)
+	memberPort := req.Port
+	if memberIP == "" || memberPort == 0 {
+		resolvedIP, resolvedPort, err := s.resolveEndpointForTarget(ctx, req.TargetType, req.TargetRef, memberPort)
+		if err == nil {
+			if memberIP == "" && resolvedIP != "" {
+				memberIP = resolvedIP
+			}
+			if memberPort == 0 && resolvedPort > 0 {
+				memberPort = resolvedPort
+			}
 		}
+	}
+	if memberPort <= 0 || memberPort > 65535 {
+		return nil, fmt.Errorf("invalid member port %d", memberPort)
 	}
 	if memberIP == "" {
 		memberIP = "127.0.0.1"
@@ -477,7 +493,7 @@ func (s *Service) AttachMember(ctx context.Context, lbID, poolID string, req pro
 		TargetType: req.TargetType,
 		TargetRef:  req.TargetRef,
 		IP:         memberIP,
-		Port:       req.Port,
+		Port:       memberPort,
 		Weight:     req.Weight,
 		Status:     "healthy",
 		CreatedAt:  time.Now(),
@@ -553,31 +569,11 @@ func (s *Service) DeletePolicy(ctx context.Context, lbID, policyID string) error
 // -------------------------------------------------------------
 
 func (s *Service) ResolveTargetIP(ctx context.Context, targetType, targetRef string) (string, error) {
-	if targetType == "container" {
-		ctr, err := s.runtime.InspectContainer(ctx, targetRef)
-		if err != nil {
-			return "", err
-		}
-		if ctr != nil && ctr.IPAddress != "" {
-			return ctr.IPAddress, nil
-		}
-	} else if targetType == "pod" {
-		pod, err := s.runtime.InspectPod(ctx, targetRef)
-		if err != nil {
-			return "", err
-		}
-		if pod != nil && len(pod.Containers) > 0 {
-			ctrRef := pod.Containers[0].ID
-			if len(pod.Containers[0].Names) > 0 {
-				ctrRef = pod.Containers[0].Names[0]
-			}
-			ctr, err := s.runtime.InspectContainer(ctx, ctrRef)
-			if err == nil && ctr != nil && ctr.IPAddress != "" {
-				return ctr.IPAddress, nil
-			}
-		}
+	ip, _, err := s.resolveEndpointForTarget(ctx, targetType, targetRef, 0)
+	if err != nil {
+		return "", fmt.Errorf("unable to resolve IP for %s/%s: %w", targetType, targetRef, err)
 	}
-	return "", fmt.Errorf("unable to resolve IP for %s/%s", targetType, targetRef)
+	return ip, nil
 }
 
 // -------------------------------------------------------------
@@ -775,6 +771,9 @@ func (s *Service) SynthesizeConfig(ctx context.Context, lbID string) (string, er
 	if err := os.WriteFile(targetFile, []byte(confContent), 0644); err != nil {
 		return confContent, fmt.Errorf("failed writing lb conf file: %w", err)
 	}
+
+	// Start / hot-reload embedded Go L4 TCP & L7 HTTP/HTTPS reverse-proxy listeners
+	s.syncLBProxies(lb)
 
 	// Graceful reload if nginx binary is running
 	if _, err := exec.LookPath("nginx"); err == nil {

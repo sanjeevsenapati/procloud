@@ -113,3 +113,21 @@ Rather than running an active daemon watching containers (which creates a single
   - Live access and error log stream highlighting anomalous HTTP status codes and upstream target assignments.
 
 ![ProCloud Load Balancer Real-Time Metrics](images/procloud-loadbalancer-metrics.png)
+
+### Enhancement 12: Native ProGit Git Service & Smart HTTP Integration
+- Implemented in `internal/gitservice/` and `cmd/api/git_service_handlers.go` with SQLite persistence in `internal/database/sqlite/gitservice.go`.
+- Supports bare repository initialization (`git init --bare`), remote repository mirroring (`import_url`), tree/blob browsing, branch/commit management, online file commits, webhooks, Personal Access Tokens (`/api/v1/git/tokens`), and Smart HTTP `git clone` / `git push` over `/git/{owner}/{repo}.git` triggering ProCloud Build & Deploy pipelines.
+
+### Enhancement 13: Managed Database as a Service (DBaaS)
+- Implemented in `internal/dbaas/` (`cmd/api/dbaas_handlers.go`, `internal/database/sqlite/dbaas.go`).
+- Provisions single-node and multi-node PostgreSQL, MySQL, MongoDB, and Redis clusters atop Podman containers, persistent volumes, Secret Vault credentials, internal `db.internal` DNSaaS records, and L4 TCP Load Balancers.
+- Includes live scaling, primary promotion, snapshot backups, themed confirmation dialogs, and an interactive Query & Diagnostics executor (`POST /api/v1/dbaas/clusters/{id}/query`) supporting `psql`, `mysql`, `mongosh`, and `redis-cli` plus stateful mock query simulation.
+
+### Enhancement 14: Embedded Live L4/L7 Load Balancer Proxy Engine
+- Implemented in `internal/loadbalancer/proxy.go` alongside config synthesis in `internal/loadbalancer/service.go`.
+- Dynamically binds live HTTP, HTTPS (TLS), and TCP stream proxy listeners synced on every configuration change (`syncLBProxies`), surfacing socket statuses via `GET /api/v1/loadbalancers/{id}/proxy-status`.
+- Evaluates L7 `PATH_PREFIX` and `HOST_HEADER` routing policies and balances across **Container**, **Pod**, **Database Cluster (DBaaS)**, **NodePort**, and **Custom IP** upstream targets.
+
+### Enhancement 15: Native HTTPS / TLS Control Plane
+- Implemented in `cmd/api/tls.go` and wired into `cmd/api/main.go` and `cmd/api/server.go`.
+- Automatically generates and reuses ECDSA P-256 SAN certificates (`certs/procloud-server.crt` & `.key`), serves TLS 1.2+ / HTTP/2 on `:8443` by default, adds HSTS headers over HTTPS, supports optional `-tls-redirect`, and reports TLS metadata in `GET /api/v1/system/version`.

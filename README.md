@@ -82,11 +82,24 @@ ProCloud is designed around the core principle of **Sovereign Single-Node Simpli
   - **Linux ARM64** (`linux/arm64` — aarch64)
 - Automated GitHub Actions release pipeline (`.github/workflows/release.yml`) and local builder (`make release` / `scripts/build-release.sh`).
 
-### 9. Load Balancer Metrics: Traffic, Error & Upstream Health Monitoring
-- **Real-Time Telemetry Streaming**: Continuous live polling ticker (2s / 5s / 10s) monitoring total ingress requests, requests per second (RPS), active connections, and network bandwidth throughput (Rx / Tx).
-- **HTTP Status Code Distribution & Error Tracking**: Real-time multi-color distribution bar breaking down 2xx Success, 3xx Redirection, 4xx Client Errors, and 5xx Server/Gateway Errors, with automated error rate calculation (`error_rate_pct`) and severity badges (`HEALTHY`, `DEGRADED`, `CRITICAL`).
-- **Dynamic Upstream Member Health & Latency**: Active health probing across all backend pools and members (Netavark containers and pods) measuring individual round-trip latency (ms) and status (`HEALTHY`, `UNHEALTHY`, `DRAINING`).
-- **Live Ingress Log Stream & Traffic Simulator**: Live scrollable access/error stream highlighting anomalous request paths and status codes. Built-in traffic simulation tool (`POST /api/v1/loadbalancers/{id}/metrics/simulate`) for synthetic stress and error spike evaluation.
+### 9. Live L4/L7 Load Balancer Proxy, Routing & Metrics
+- **Embedded Live Data Plane (`internal/loadbalancer/proxy.go`)**: Runs live HTTP, HTTPS (TLS), and L4 TCP stream proxy listeners alongside Nginx config synthesis, with socket status surfaced via `GET /api/v1/loadbalancers/{id}/proxy-status`.
+- **Multi-Target Upstreams**: Supports **Container**, **Pod**, **Managed Database (DBaaS)**, **NodePort** (`127.0.0.1:<port>` or published container/pod host ports), and **Custom IP** targets with weighted round-robin, least-connections, and IP-hash balancing.
+- **L7 Path & Name-Based Routing**: Evaluates `PATH_PREFIX` (longest-match/priority order) and `HOST_HEADER` (exact and `*.domain` wildcard) policies, plus HTTP-to-HTTPS 301 redirects.
+- **Real-Time Telemetry Streaming**: Continuous live polling ticker (2s / 5s / 10s) monitoring total ingress requests, requests per second (RPS), active connections, 2xx/3xx/4xx/5xx distribution, upstream member health probes, live log stream, and synthetic traffic simulation (`POST /api/v1/loadbalancers/{id}/metrics/simulate`).
+
+### 10. Database as a Service (DBaaS)
+- **Supported Engines**: Provision managed **PostgreSQL**, **MySQL**, **MongoDB**, and **Redis** clusters in either **Single-Node** or **Multi-Node** topologies (`internal/dbaas/`).
+- **Cluster Operations**: Dynamic node scaling (`/api/v1/dbaas/clusters/{id}/scale`), replica promotion (`/nodes/{nid}/promote`), persistent Podman volume mounts, Podman Secret Vault encrypted credentials (`/credentials`), automated/manual snapshots (`/backups`), and automatic DNSaaS (`<name>.db.internal`) + L4 TCP Load Balancer provisioning.
+- **Query & Diagnostics Executor**: Execute real `psql`, `mysql`, `mongosh`, and `redis-cli` commands directly against the active primary node (`/api/v1/dbaas/clusters/{id}/query`) or via the Web Console Query & Diagnostics tab.
+
+### 11. Integrated ProGit Git Service & Smart HTTP
+- **Native Git Hosting (`internal/gitservice/`)**: Self-hosted bare Git repositories stored cleanly alongside ProCloud with repository creation, upstream mirroring (`import_url`), online tree/blob browsing, web-based file commits, branch/commit management, webhooks, and Personal Access Tokens (`/api/v1/git/tokens`).
+- **Smart HTTP & 1-Click CI/CD**: Clone and push directly via `/git/{owner}/{repo}.git` (HTTP/HTTPS) and trigger automated Build & Deploy workflows on repository push events or from the UI (`/api/v1/git/repos/{id}/deploy`).
+
+### 12. Native Control Plane HTTPS / TLS
+- **Zero-Config HTTPS by Default**: Serves the ProCloud Web Console and REST API over TLS 1.2+ / HTTP/2 (`https://localhost:8443`), auto-generating and reusing an ECDSA P-256 X.509 SAN certificate (`certs/procloud-server.crt`) covering `localhost`, `*.procloud.local`, `*.procloud.net`, `127.0.0.1`, `::1`, and local host IP interfaces (`cmd/api/tls.go`).
+- **HSTS & Redirect Controls**: Sets `Strict-Transport-Security` over TLS and supports optional HTTP-to-HTTPS redirection (`-tls-redirect`) or custom certificates (`-tls-cert`, `-tls-key`).
 
 ---
 
@@ -107,9 +120,13 @@ procloud/
 │   ├── database/
 │   │   ├── migrations/        # Versioned database migrations
 │   │   └── sqlite/            # SQLite WAL connection manager, pool & repositories
+│   ├── dbaas/                 # DBaaS orchestration (PostgreSQL, MySQL, MongoDB, Redis)
 │   ├── deployment/            # Deployment orchestrator & rollback engine
+│   ├── dns/                   # Authoritative RFC 1035 UDP DNSaaS service
+│   ├── gitservice/            # Integrated ProGit bare repo & Smart HTTP server
 │   ├── ingress/               # Nginx reverse proxy generator & reloader
 │   ├── job/                   # Durable SQLite background job queue
+│   ├── loadbalancer/          # LBaaS config synthesizer, metrics & embedded L4/L7 proxy
 │   ├── manifest/              # deploy.yml v1alpha1 parser & schema validator
 │   ├── monitoring/            # WAL monitoring & automated checkpoint coordinator
 │   ├── network/               # NetworkProvider interface & Netavark bridge
@@ -148,10 +165,19 @@ go test -v ./tests/...
 
 ### 3. Start ProCloud
 ```bash
-./bin/procloud -port 8080 -db procloud.db
+./bin/procloud -port 8080 -tls-port 8443 -db procloud.db
 ```
+Web Console URLs:
+- **HTTPS (TLS 1.2+ / HTTP/2)**: `https://localhost:8443`
+- **HTTP**: `http://localhost:8080`
+
 CLI Flags:
-- `-port <int>`: HTTP server listening port (default: `8080`)
+- `-port <int>`: HTTP server listening port, or `0` to disable plain HTTP (default: `8080`)
+- `-tls`: Enable HTTPS/TLS control plane listener (default: `true`)
+- `-tls-port <int>`: HTTPS TLS listening port (default: `8443`)
+- `-tls-cert <string>`: Path to TLS server certificate PEM (auto-generated SAN cert if omitted)
+- `-tls-key <string>`: Path to TLS server private key PEM (auto-generated if omitted)
+- `-tls-redirect`: Redirect plain HTTP traffic on `-port` to HTTPS (`-tls-port`) (default: `false`)
 - `-db <string>`: SQLite database path (default: `procloud.db`)
 - `-mock`: Run with hermetic in-memory mock container runtime
 - `-version`: Print ProCloud version, git commit SHA, and build date
@@ -161,7 +187,7 @@ Package standalone binaries for macOS (arm64, amd64) and Linux (amd64, arm64) wi
 ```bash
 make release
 # Or specify a version tag:
-./scripts/build-release.sh v1.0.0
+./scripts/build-release.sh v1.1.0
 ```
 
 ### 5. Trigger Milestone 1 (16 Steps)

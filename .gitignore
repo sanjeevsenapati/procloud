@@ -29,6 +29,7 @@ out/
 backups/
 data/
 storage/
+progit-repos/
 
 # ------------------------------------------------------------------------------
 # 3. Go Test, Coverage & Profiling Artifacts

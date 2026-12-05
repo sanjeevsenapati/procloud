@@ -164,3 +164,43 @@ type DNSRepository interface {
 	LookupRecords(ctx context.Context, zoneID, name, recordType string) ([]*protocol.DNSRecord, error)
 }
 
+// GitRepositoryStore handles persistence for ProGit Git Service repositories, webhooks, and access tokens.
+type GitRepositoryStore interface {
+	CreateGitRepo(ctx context.Context, repo *protocol.GitRepository) error
+	GetGitRepoByID(ctx context.Context, id string) (*protocol.GitRepository, error)
+	GetGitRepoByFullName(ctx context.Context, owner, name string) (*protocol.GitRepository, error)
+	ListGitRepos(ctx context.Context, tenantID string) ([]*protocol.GitRepository, error)
+	UpdateGitRepo(ctx context.Context, repo *protocol.GitRepository) error
+	DeleteGitRepo(ctx context.Context, id string) error
+
+	CreateGitWebhook(ctx context.Context, hook *protocol.GitWebhook) error
+	GetGitWebhook(ctx context.Context, id string) (*protocol.GitWebhook, error)
+	ListGitWebhooks(ctx context.Context, repoID string) ([]*protocol.GitWebhook, error)
+	UpdateGitWebhookDelivery(ctx context.Context, id string, status int, triggeredAt time.Time) error
+	DeleteGitWebhook(ctx context.Context, id string) error
+
+	CreateGitToken(ctx context.Context, token *protocol.GitToken) error
+	GetGitTokenByHash(ctx context.Context, tokenHash string) (*protocol.GitToken, error)
+	ListGitTokensByUser(ctx context.Context, userID string) ([]*protocol.GitToken, error)
+	UpdateGitTokenLastUsed(ctx context.Context, id string, usedAt time.Time) error
+	DeleteGitToken(ctx context.Context, id string) error
+}
+
+// DBaaSRepository handles persistence for managed database clusters, nodes, and backups.
+type DBaaSRepository interface {
+	CreateDBCluster(ctx context.Context, c *protocol.DBCluster) error
+	GetDBClusterByID(ctx context.Context, id string) (*protocol.DBCluster, error)
+	GetDBClusterByName(ctx context.Context, tenantID, name string) (*protocol.DBCluster, error)
+	ListDBClusters(ctx context.Context, tenantID string) ([]*protocol.DBCluster, error)
+	UpdateDBCluster(ctx context.Context, c *protocol.DBCluster) error
+	DeleteDBCluster(ctx context.Context, id string) error
+
+	CreateDBNode(ctx context.Context, n *protocol.DBNode) error
+	ListDBNodes(ctx context.Context, clusterID string) ([]*protocol.DBNode, error)
+	UpdateDBNode(ctx context.Context, n *protocol.DBNode) error
+	DeleteDBNode(ctx context.Context, id string) error
+
+	CreateDBBackup(ctx context.Context, b *protocol.DBBackup) error
+	ListDBBackups(ctx context.Context, clusterID string) ([]*protocol.DBBackup, error)
+}
+

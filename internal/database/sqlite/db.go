@@ -24,6 +24,11 @@ type DB struct {
 	lastBackupPath string
 }
 
+// Path returns the configured SQLite database file path.
+func (d *DB) Path() string {
+	return d.dbPath
+}
+
 // Config configures the SQLite database engine.
 type Config struct {
 	Path            string

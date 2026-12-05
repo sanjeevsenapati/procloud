@@ -26,8 +26,9 @@ func genWorkflowID(prefix string) string {
 }
 
 type Engine struct {
-	repo    repository.WorkflowRepository
-	runtime podman.ContainerRuntime
+	repo              repository.WorkflowRepository
+	runtime           podman.ContainerRuntime
+	localRepoResolver func(ctx context.Context, gitURL string) (string, bool)
 }
 
 func NewEngine(repo repository.WorkflowRepository, runtime podman.ContainerRuntime) *Engine {
@@ -35,6 +36,11 @@ func NewEngine(repo repository.WorkflowRepository, runtime podman.ContainerRunti
 		repo:    repo,
 		runtime: runtime,
 	}
+}
+
+// SetLocalRepoResolver attaches a resolver that maps ProGit repository URLs to local bare repository paths.
+func (e *Engine) SetLocalRepoResolver(fn func(ctx context.Context, gitURL string) (string, bool)) {
+	e.localRepoResolver = fn
 }
 
 func (e *Engine) ListRuns(ctx context.Context, limit int) ([]*protocol.WorkflowRun, error) {
@@ -122,7 +128,8 @@ func (e *Engine) Execute(ctx context.Context, req protocol.WorkflowRunRequest, a
 		req.ImageTag = fmt.Sprintf("localhost/%s:latest", req.Name)
 	}
 
-	if strings.TrimSpace(req.Containerfile) == "" {
+	hasExplicitContainerfile := strings.TrimSpace(req.Containerfile) != ""
+	if !hasExplicitContainerfile {
 		req.Containerfile = defaultContainerfile(req.Name)
 	}
 
@@ -203,8 +210,15 @@ func (e *Engine) Execute(ctx context.Context, req protocol.WorkflowRunRequest, a
 		if branch == "" {
 			branch = "main"
 		}
+		cloneTarget := req.GitURL
+		if e.localRepoResolver != nil {
+			if localPath, ok := e.localRepoResolver(ctx, req.GitURL); ok {
+				cloneTarget = localPath
+				buildLogs += fmt.Sprintf("[Stage: Source] Resolved internal ProGit repository (%s)\n", localPath)
+			}
+		}
 		buildLogs += fmt.Sprintf("[Stage: Source] Cloning git repository %s (branch: %s)...\n", req.GitURL, branch)
-		gitCmd := exec.CommandContext(ctx, "git", "clone", "--depth", "1", "-b", branch, req.GitURL, contextDir)
+		gitCmd := exec.CommandContext(ctx, "git", "clone", "--depth", "1", "-b", branch, cloneTarget, contextDir)
 		gitOut, gitErr := gitCmd.CombinedOutput()
 		if gitErr != nil {
 			buildLogs += fmt.Sprintf("[Stage: Source] Warning/Error cloning git: %v\nOutput: %s\n", gitErr, string(gitOut))
@@ -213,18 +227,33 @@ func (e *Engine) Execute(ctx context.Context, req protocol.WorkflowRunRequest, a
 		}
 	}
 
-	// Write Containerfile
+	// Write Containerfile (preserve repo's own Containerfile/Dockerfile when user didn't override)
 	cfPath := filepath.Join(contextDir, "Containerfile")
-	if err := os.WriteFile(cfPath, []byte(req.Containerfile), 0644); err != nil {
-		run.Status = "FAILED"
-		run.Stage = "build"
-		run.ErrorMessage = fmt.Sprintf("failed to write Containerfile: %v", err)
-		run.BuildLogs = buildLogs + run.ErrorMessage + "\n"
-		run.DurationMs = time.Since(startTime).Milliseconds()
-		_ = e.repo.UpdateWorkflowRun(ctx, run)
-		return run, nil
+	shouldWriteCF := true
+	if req.SourceType == "git" && !hasExplicitContainerfile {
+		if existingCF, err := os.ReadFile(cfPath); err == nil {
+			shouldWriteCF = false
+			run.Containerfile = string(existingCF)
+			buildLogs += "[Stage: Source] Using Containerfile from cloned ProGit repository\n"
+		} else if existingDF, err := os.ReadFile(filepath.Join(contextDir, "Dockerfile")); err == nil {
+			cfPath = filepath.Join(contextDir, "Dockerfile")
+			shouldWriteCF = false
+			run.Containerfile = string(existingDF)
+			buildLogs += "[Stage: Source] Using Dockerfile from cloned ProGit repository\n"
+		}
 	}
-	buildLogs += fmt.Sprintf("[Stage: Source] Containerfile materialized successfully\n")
+	if shouldWriteCF {
+		if err := os.WriteFile(cfPath, []byte(req.Containerfile), 0644); err != nil {
+			run.Status = "FAILED"
+			run.Stage = "build"
+			run.ErrorMessage = fmt.Sprintf("failed to write Containerfile: %v", err)
+			run.BuildLogs = buildLogs + run.ErrorMessage + "\n"
+			run.DurationMs = time.Since(startTime).Milliseconds()
+			_ = e.repo.UpdateWorkflowRun(ctx, run)
+			return run, nil
+		}
+		buildLogs += fmt.Sprintf("[Stage: Source] Containerfile materialized successfully\n")
+	}
 
 	// 3. Stage 2: Execute Container Image Build
 	buildLogs += fmt.Sprintf("[Stage: Build] Executing container image build for tag: %s...\n", req.ImageTag)

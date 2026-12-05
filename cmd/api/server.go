@@ -19,8 +19,10 @@ import (
 	"procloud.io/procloud/internal/build"
 	"procloud.io/procloud/internal/compute"
 	"procloud.io/procloud/internal/database/sqlite"
+	"procloud.io/procloud/internal/dbaas"
 	"procloud.io/procloud/internal/deployment"
 	"procloud.io/procloud/internal/dns"
+	"procloud.io/procloud/internal/gitservice"
 	"procloud.io/procloud/internal/ingress"
 	"procloud.io/procloud/internal/job"
 	"procloud.io/procloud/internal/loadbalancer"
@@ -54,6 +56,8 @@ type Server struct {
 	ingressCtrl   *ingress.Controller
 	lbSvc         *loadbalancer.Service
 	dnsSvc        *dns.Service
+	gitSvc        *gitservice.Service
+	dbaasSvc      *dbaas.Service
 	deployEngine  *deployment.Engine
 	jobEngine     *job.Engine
 	cronSvc       *scheduler.CronService
@@ -63,6 +67,15 @@ type Server struct {
 	runtime       podman.ContainerRuntime
 	builder       build.ImageBuilder
 	wfEngine      *workflow.Engine
+	tlsEnabled    bool
+	tlsPort       int
+	tlsCertPath   string
+}
+
+func (s *Server) SetTLSStatus(enabled bool, port int, certPath string) {
+	s.tlsEnabled = enabled
+	s.tlsPort = port
+	s.tlsCertPath = certPath
 }
 
 func NewServer(
@@ -104,6 +117,31 @@ func NewServer(
 	vpcSvc := vpc.NewService(repo, netProvider)
 	wfEngine := workflow.NewEngine(repo, runtime)
 
+	gitDataDir := os.Getenv("PROCLOUD_GIT_DATA_DIR")
+	if gitDataDir == "" {
+		dbPath := db.Path()
+		if dbPath != "" && dbPath != ":memory:" {
+			gitDataDir = filepath.Join(filepath.Dir(dbPath), "progit-repos")
+		} else {
+			gitDataDir = filepath.Join(os.TempDir(), "procloud-progit-repos")
+		}
+	}
+	gitSvc := gitservice.NewService(repo, gitDataDir)
+	dbaasSvc := dbaas.NewService(repo, runtime)
+	dbaasSvc.SetDNSService(dnsSvc)
+	dbaasSvc.SetLBService(lbSvc)
+	lbSvc.SetDBaaSService(dbaasSvc)
+	gitSvc.SetBasicCredentialVerifier(func(ctx context.Context, username, password string) (string, bool) {
+		if u, ok := authSvc.VerifyCredentials(ctx, username, password); ok {
+			return u.Username, true
+		}
+		return "", false
+	})
+	wfEngine.SetLocalRepoResolver(func(ctx context.Context, gitURL string) (string, bool) {
+		p, _, ok := gitSvc.ResolveBareRepoByURL(ctx, gitURL)
+		return p, ok
+	})
+
 	s := &Server{
 		mux:           http.NewServeMux(),
 		db:            db,
@@ -120,6 +158,8 @@ func NewServer(
 		ingressCtrl:   ingressCtrl,
 		lbSvc:         lbSvc,
 		dnsSvc:        dnsSvc,
+		gitSvc:        gitSvc,
+		dbaasSvc:      dbaasSvc,
 		deployEngine:  deployEngine,
 		jobEngine:     jobEngine,
 		cronSvc:       cronSvc,
@@ -129,6 +169,10 @@ func NewServer(
 		builder:       builder,
 		wfEngine:      wfEngine,
 	}
+
+	gitSvc.SetPushCallback(func(ctx context.Context, gitRepo *protocol.GitRepository, branch, commitSHA, pusher string) {
+		s.handleGitPushAutomation(ctx, gitRepo, branch, commitSHA, pusher)
+	})
 
 	// -------------------------------------------------------------
 	// Initial Bootstrap: Organizations & RBAC Users
@@ -233,6 +277,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-XSS-Protection", "1; mode=block")
 	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	w.Header().Set("Content-Security-Policy", "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: ws: wss:; frame-ancestors 'self';")
+	if r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") {
+		w.Header().Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+	}
 
 	// 3. CORS Handling
 	origin := r.Header.Get("Origin")
@@ -499,6 +546,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/loadbalancers/{id}/listeners/{lid}/policies", s.writeRequired(s.handleCreateLBPolicy))
 	s.mux.HandleFunc("DELETE /api/v1/loadbalancers/{id}/policies/{polid}", s.writeRequired(s.handleDeleteLBPolicy))
 	s.mux.HandleFunc("GET /api/v1/loadbalancers/{id}/config", s.authRequired(s.handleGetLBConfig))
+	s.mux.HandleFunc("GET /api/v1/loadbalancers/{id}/proxy-status", s.authRequired(s.handleGetLBProxyStatus))
 	s.mux.HandleFunc("GET /api/v1/loadbalancers/metrics", s.authRequired(s.handleListLBMetrics))
 	s.mux.HandleFunc("GET /api/v1/loadbalancers/{id}/metrics", s.authRequired(s.handleGetLBMetrics))
 	s.mux.HandleFunc("POST /api/v1/loadbalancers/{id}/metrics/simulate", s.writeRequired(s.handleSimulateLBTraffic))
@@ -517,7 +565,13 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/dns/zones/{id}/export", s.authRequired(s.handleExportBINDZone))
 	s.mux.HandleFunc("POST /api/v1/dns/query", s.authRequired(s.handleQueryDNS))
 
-	// ProGit OSS Integration & Webhooks
+	// ProGit Git Service as a Service (GaaS)
+	s.registerGitServiceRoutes()
+
+	// Database as a Service (DBaaS)
+	s.registerDBaaSRoutes()
+
+	// ProGit OSS Integration & Webhooks (Backwards compatible + Engine Bridge)
 	s.mux.HandleFunc("GET /api/v1/integrations/progit", s.authRequired(s.handleGetProGitIntegration))
 	s.mux.HandleFunc("POST /api/v1/integrations/progit/launch", s.writeRequired(s.handleLaunchProGitIntegration))
 	s.mux.HandleFunc("POST /api/v1/webhooks/progit", s.handleProGitWebhook)
@@ -550,7 +604,7 @@ func (s *Server) checkAuth(r *http.Request) *auth.Claims {
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
-	respondJSON(w, http.StatusOK, map[string]string{"status": "ok", "app": "procloud", "version": "1.0.0"})
+	respondJSON(w, http.StatusOK, map[string]string{"status": "ok", "app": "procloud", "version": Version})
 }
 
 func (s *Server) handleGetSystemVersion(w http.ResponseWriter, r *http.Request) {
@@ -562,6 +616,9 @@ func (s *Server) handleGetSystemVersion(w http.ResponseWriter, r *http.Request) 
 		"procloud_version": Version,
 		"agent_version":    "1.0.0",
 		"podman_version":   podmanVer,
+		"https_enabled":    s.tlsEnabled,
+		"https_port":       s.tlsPort,
+		"tls_cert_path":    s.tlsCertPath,
 		"status":           "healthy",
 	})
 }
@@ -2772,15 +2829,22 @@ func (s *Server) handleGetProGitIntegration(w http.ResponseWriter, r *http.Reque
 		host = strings.Split(r.Host, ":")[0]
 	}
 
+	repos, _ := s.gitSvc.ListRepos(r.Context(), "")
+
 	res := map[string]any{
-		"installed":      installed,
-		"status":         status,
-		"container_name": "procloud-progit-oss",
-		"image":          "ghcr.io/sanjeevsenapati/progit:latest",
-		"endpoint":       fmt.Sprintf("http://%s:3000", host),
-		"ssh_endpoint":   fmt.Sprintf("ssh://%s:2222", host),
-		"webhook_url":    fmt.Sprintf("http://%s/api/v1/webhooks/progit", r.Host),
-		"webhook_path":   "/api/v1/webhooks/progit",
+		"installed":          installed,
+		"status":             status,
+		"native_git_service": true,
+		"native_clone_base":  fmt.Sprintf("http://%s/git", r.Host),
+		"repo_count":         len(repos),
+		"container_name":     "procloud-progit-oss",
+		"image":              "ghcr.io/sanjeevsenapati/progit:latest",
+		"repository_url":     "https://github.com/sanjeevsenapati/progit/",
+		"endpoint":           fmt.Sprintf("http://%s:3000", host),
+		"https_endpoint":     fmt.Sprintf("https://%s:3443", host),
+		"ssh_endpoint":       fmt.Sprintf("ssh://%s:2222", host),
+		"webhook_url":        fmt.Sprintf("http://%s/api/v1/webhooks/progit", r.Host),
+		"webhook_path":       "/api/v1/webhooks/progit",
 	}
 	respondJSON(w, http.StatusOK, res)
 }
@@ -2803,23 +2867,34 @@ func (s *Server) handleLaunchProGitIntegration(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	// 2. Ensure volume exists
+	// 2. Ensure persistent data volume exists (ProGit Containerfile stores state in /data)
 	_, _ = s.runtime.CreateVolume(r.Context(), "progit-data")
 
-	// 3. Launch ProGit OSS container
+	// 3. Launch ProGit OSS container matching https://github.com/sanjeevsenapati/progit/ Containerfile
 	opts := podman.RunOptions{
 		Name:    containerName,
 		Image:   "ghcr.io/sanjeevsenapati/progit:latest",
-		Ports:   []string{"3000:3000", "2222:2222"},
-		Volumes: []string{"progit-data:/var/lib/progit:Z"},
+		Ports:   []string{"3000:3000", "3443:3443", "2222:2222"},
+		Volumes: []string{"progit-data:/data:Z"},
 		Env: map[string]string{
-			"PROGIT_PORT":     "3000",
-			"PROGIT_SSH_PORT": "2222",
+			"PROGIT_APP_NAME":            "ProGit (ProCloud Git Service)",
+			"PROGIT_HTTP_PORT":           "3000",
+			"PROGIT_HTTPS_PORT":          "3443",
+			"PROGIT_PROTOCOL":            "http",
+			"PROGIT_ROOT_URL":            "http://localhost:3000/",
+			"PROGIT_REDIRECT_OTHER_PORT": "false",
+			"PROGIT_DB_PATH":             "/data/db/progit.db",
+			"PROGIT_REPO_ROOT":           "/data/repositories",
+			"PROGIT_SSH_ENABLED":         "true",
+			"PROGIT_SSH_PORT":            "2222",
+			"PROGIT_ADMIN_USER":          "admin",
+			"PROGIT_ADMIN_PASSWORD":      "admin123",
 		},
 		Labels: map[string]string{
 			"app":        "progit",
 			"service":    "git-vcs",
 			"managed-by": "procloud",
+			"source":     "https://github.com/sanjeevsenapati/progit/",
 		},
 		Restart: "always",
 		Detach:  true,
@@ -3351,6 +3426,14 @@ func (s *Server) handleGetLBConfig(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondJSON(w, http.StatusOK, map[string]string{"id": id, "config": conf})
+}
+
+func (s *Server) handleGetLBProxyStatus(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	respondJSON(w, http.StatusOK, map[string]any{
+		"id":        id,
+		"listeners": s.lbSvc.GetProxyStatus(id),
+	})
 }
 
 func (s *Server) handleGetLBMetrics(w http.ResponseWriter, r *http.Request) {

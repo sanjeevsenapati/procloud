@@ -576,3 +576,218 @@ type DNSQueryResponse struct {
 	Status   string       `json:"status"` // "NOERROR", "NXDOMAIN"
 }
 
+// -------------------------------------------------------------
+// ProGit Git Service as a Service (GaaS) Models
+// -------------------------------------------------------------
+
+// GitRepository represents a ProGit-managed Git repository hosted in ProCloud.
+type GitRepository struct {
+	ID                string            `json:"id"`
+	TenantID          string            `json:"tenant_id"`
+	Owner             string            `json:"owner"`
+	Name              string            `json:"name"`
+	FullName          string            `json:"full_name"`
+	Description       string            `json:"description,omitempty"`
+	Visibility        string            `json:"visibility"` // "public", "private", "internal"
+	DefaultBranch     string            `json:"default_branch"`
+	CloneURL          string            `json:"clone_url"`
+	SSHURL            string            `json:"ssh_url,omitempty"`
+	StoragePath       string            `json:"storage_path,omitempty"`
+	Labels            map[string]string `json:"labels,omitempty"`
+	AutoDeploy        bool              `json:"auto_deploy"`
+	SyncedWithProGit  bool              `json:"synced_progit_oss"`
+	CommitCount       int               `json:"commit_count"`
+	BranchCount       int               `json:"branch_count"`
+	SizeKB            int64             `json:"size_kb"`
+	CreatedBy         string            `json:"created_by"`
+	CreatedAt         time.Time         `json:"created_at"`
+	UpdatedAt         time.Time         `json:"updated_at"`
+}
+
+// GitWebhook represents an outbound webhook attached to a ProGit repository.
+type GitWebhook struct {
+	ID              string     `json:"id"`
+	RepoID          string     `json:"repo_id"`
+	URL             string     `json:"url"`
+	Secret          string     `json:"secret,omitempty"`
+	Events          string     `json:"events"` // e.g. "push"
+	Active          bool       `json:"active"`
+	LastStatus      int        `json:"last_status"`
+	LastTriggeredAt *time.Time `json:"last_triggered_at,omitempty"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+// GitToken represents a Personal Access Token for Git Smart HTTP authentication.
+type GitToken struct {
+	ID          string     `json:"id"`
+	UserID      string     `json:"user_id"`
+	Username    string     `json:"username"`
+	Name        string     `json:"name"`
+	TokenPrefix string     `json:"token_prefix"`
+	TokenHash   string     `json:"-"`
+	Scopes      string     `json:"scopes"`
+	LastUsedAt  *time.Time `json:"last_used_at,omitempty"`
+	CreatedAt   time.Time  `json:"created_at"`
+}
+
+type GitTreeEntry struct {
+	Mode string `json:"mode"`
+	Type string `json:"type"` // "blob" or "tree"
+	SHA  string `json:"sha"`
+	Name string `json:"name"`
+	Path string `json:"path"`
+	Size int64  `json:"size,omitempty"`
+}
+
+type GitCommitInfo struct {
+	SHA       string    `json:"sha"`
+	ShortSHA  string    `json:"short_sha"`
+	Author    string    `json:"author"`
+	Email     string    `json:"email"`
+	Message   string    `json:"message"`
+	Timestamp time.Time `json:"timestamp"`
+}
+
+type GitBranchInfo struct {
+	Name      string `json:"name"`
+	CommitSHA string `json:"commit_sha"`
+	IsDefault bool   `json:"is_default"`
+}
+
+type CreateGitRepoRequest struct {
+	TenantID      string            `json:"tenant_id,omitempty"`
+	Owner         string            `json:"owner,omitempty"`
+	Name          string            `json:"name"`
+	Description   string            `json:"description,omitempty"`
+	Visibility    string            `json:"visibility,omitempty"`
+	DefaultBranch string            `json:"default_branch,omitempty"`
+	InitReadme    bool              `json:"init_readme"`
+	Template      string            `json:"template,omitempty"` // "empty", "node", "python", "go", "nginx"
+	ImportURL     string            `json:"import_url,omitempty"`
+	AutoDeploy    bool              `json:"auto_deploy"`
+	Labels        map[string]string `json:"labels,omitempty"`
+}
+
+type UpdateGitRepoRequest struct {
+	Description   *string           `json:"description,omitempty"`
+	Visibility    *string           `json:"visibility,omitempty"`
+	DefaultBranch *string           `json:"default_branch,omitempty"`
+	AutoDeploy    *bool             `json:"auto_deploy,omitempty"`
+	Labels        map[string]string `json:"labels,omitempty"`
+}
+
+type GitFileCommitRequest struct {
+	Branch      string `json:"branch,omitempty"`
+	Path        string `json:"path"`
+	Content     string `json:"content"`
+	Message     string `json:"message,omitempty"`
+	AuthorName  string `json:"author_name,omitempty"`
+	AuthorEmail string `json:"author_email,omitempty"`
+}
+
+type GitBranchRequest struct {
+	Name    string `json:"name"`
+	FromRef string `json:"from_ref,omitempty"`
+}
+
+type CreateGitWebhookRequest struct {
+	URL    string `json:"url"`
+	Secret string `json:"secret,omitempty"`
+	Events string `json:"events,omitempty"`
+	Active *bool  `json:"active,omitempty"`
+}
+
+type CreateGitTokenRequest struct {
+	Name   string `json:"name"`
+	Scopes string `json:"scopes,omitempty"`
+}
+
+// -------------------------------------------------------------
+// Database as a Service (DBaaS) Models
+// -------------------------------------------------------------
+
+// DBCluster represents a managed single-node or multi-node database cluster.
+type DBCluster struct {
+	ID               string            `json:"id"`
+	TenantID         string            `json:"tenant_id"`
+	Name             string            `json:"name"`
+	Engine           string            `json:"engine"`   // "postgresql", "mysql", "mongodb", "redis"
+	Version          string            `json:"version"`  // e.g. "16-alpine", "8.4", "7", "7-alpine"
+	Topology         string            `json:"topology"` // "single" or "multi-node"
+	NodeCount        int               `json:"node_count"`
+	Status           string            `json:"status"` // "running", "stopped", "degraded", "provisioning"
+	DatabaseName     string            `json:"database_name"`
+	Username         string            `json:"username"`
+	SecretName       string            `json:"secret_name"`
+	NetworkName      string            `json:"network_name"`
+	DNSZoneID        string            `json:"dns_zone_id,omitempty"`
+	DNSEndpoint      string            `json:"dns_endpoint,omitempty"`
+	LoadBalancerID   string            `json:"loadbalancer_id,omitempty"`
+	LBEndpoint       string            `json:"lb_endpoint,omitempty"`
+	Port             int               `json:"port"`
+	ReadPort         int               `json:"read_port,omitempty"`
+	ConnectionURI    string            `json:"connection_uri"`
+	ReadOnlyURI      string            `json:"read_only_uri,omitempty"`
+	Labels           map[string]string `json:"labels,omitempty"`
+	BackupScheduleID string            `json:"backup_schedule_id,omitempty"`
+	BackupCount      int               `json:"backup_count"`
+	Nodes            []*DBNode         `json:"nodes,omitempty"`
+	CreatedBy        string            `json:"created_by"`
+	CreatedAt        time.Time         `json:"created_at"`
+	UpdatedAt        time.Time         `json:"updated_at"`
+}
+
+// DBNode represents an individual container node belonging to a DBaaS cluster.
+type DBNode struct {
+	ID          string    `json:"id"`
+	ClusterID   string    `json:"cluster_id"`
+	Name        string    `json:"name"`
+	ContainerID string    `json:"container_id"`
+	VolumeName  string    `json:"volume_name"`
+	Role        string    `json:"role"` // "primary", "replica", "sentinel"
+	Host        string    `json:"host"`
+	Port        int       `json:"port"`
+	InternalIP  string    `json:"internal_ip"`
+	Status      string    `json:"status"` // "running", "stopped", "error"
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+// DBBackup represents a point-in-time logical/snapshot backup of a DBaaS cluster.
+type DBBackup struct {
+	ID          string    `json:"id"`
+	ClusterID   string    `json:"cluster_id"`
+	Engine      string    `json:"engine"`
+	Status      string    `json:"status"` // "completed", "failed"
+	SizeKB      int64     `json:"size_kb"`
+	StoragePath string    `json:"storage_path"`
+	Summary     string    `json:"summary,omitempty"`
+	TriggeredBy string    `json:"triggered_by"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
+type CreateDBClusterRequest struct {
+	TenantID       string            `json:"tenant_id,omitempty"`
+	Name           string            `json:"name"`
+	Engine         string            `json:"engine"`   // "postgresql", "mysql", "mongodb", "redis"
+	Version        string            `json:"version,omitempty"`
+	Topology       string            `json:"topology,omitempty"` // "single" or "multi-node"
+	NodeCount      int               `json:"node_count,omitempty"`
+	DatabaseName   string            `json:"database_name,omitempty"`
+	Username       string            `json:"username,omitempty"`
+	Password       string            `json:"password,omitempty"`
+	NetworkName    string            `json:"network_name,omitempty"`
+	Port           int               `json:"port,omitempty"`
+	EnableLB       bool              `json:"enable_lb"`
+	EnableDNS      bool              `json:"enable_dns"`
+	AutoBackupCron string            `json:"auto_backup_cron,omitempty"`
+	Labels         map[string]string `json:"labels,omitempty"`
+}
+
+type ScaleDBClusterRequest struct {
+	NodeCount int `json:"node_count"`
+}
+
+type DBExecQueryRequest struct {
+	Command string `json:"command"`
+}
+

@@ -384,4 +384,122 @@ CREATE INDEX IF NOT EXISTS idx_cron_schedules_tenant ON cron_schedules(tenant_id
 CREATE INDEX IF NOT EXISTS idx_cron_schedules_status_next ON cron_schedules(status, next_run_at);
 `,
 	},
+	{
+		Version:     9,
+		Description: "Create ProGit Git Service repositories, webhooks, and access tokens tables",
+		SQL: `
+CREATE TABLE IF NOT EXISTS git_repositories (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    owner TEXT NOT NULL,
+    name TEXT NOT NULL,
+    full_name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    visibility TEXT NOT NULL DEFAULT 'private',
+    default_branch TEXT NOT NULL DEFAULT 'main',
+    storage_path TEXT NOT NULL DEFAULT '',
+    labels_json TEXT NOT NULL DEFAULT '{}',
+    auto_deploy INTEGER NOT NULL DEFAULT 0,
+    synced_progit_oss INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE(owner, name)
+);
+
+CREATE TABLE IF NOT EXISTS git_webhooks (
+    id TEXT PRIMARY KEY,
+    repo_id TEXT NOT NULL REFERENCES git_repositories(id) ON DELETE CASCADE,
+    url TEXT NOT NULL,
+    secret TEXT NOT NULL DEFAULT '',
+    events TEXT NOT NULL DEFAULT 'push',
+    active INTEGER NOT NULL DEFAULT 1,
+    last_status INTEGER NOT NULL DEFAULT 0,
+    last_triggered_at DATETIME,
+    created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS git_tokens (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    username TEXT NOT NULL,
+    name TEXT NOT NULL,
+    token_prefix TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    scopes TEXT NOT NULL DEFAULT 'repo:write',
+    last_used_at DATETIME,
+    created_at DATETIME NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_git_repos_tenant ON git_repositories(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_git_repos_fullname ON git_repositories(full_name);
+CREATE INDEX IF NOT EXISTS idx_git_webhooks_repo ON git_webhooks(repo_id);
+CREATE INDEX IF NOT EXISTS idx_git_tokens_user ON git_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_git_tokens_hash ON git_tokens(token_hash);
+`,
+	},
+	{
+		Version:     10,
+		Description: "Create Database as a Service (DBaaS) clusters, nodes, and backups tables",
+		SQL: `
+CREATE TABLE IF NOT EXISTS db_clusters (
+    id TEXT PRIMARY KEY,
+    tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    engine TEXT NOT NULL,
+    version TEXT NOT NULL,
+    topology TEXT NOT NULL DEFAULT 'single',
+    node_count INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'running',
+    database_name TEXT NOT NULL DEFAULT 'appdb',
+    username TEXT NOT NULL DEFAULT 'admin',
+    secret_name TEXT NOT NULL DEFAULT '',
+    network_name TEXT NOT NULL DEFAULT 'podman',
+    dns_zone_id TEXT NOT NULL DEFAULT '',
+    dns_endpoint TEXT NOT NULL DEFAULT '',
+    loadbalancer_id TEXT NOT NULL DEFAULT '',
+    lb_endpoint TEXT NOT NULL DEFAULT '',
+    port INTEGER NOT NULL,
+    read_port INTEGER NOT NULL DEFAULT 0,
+    connection_uri TEXT NOT NULL DEFAULT '',
+    read_only_uri TEXT NOT NULL DEFAULT '',
+    labels_json TEXT NOT NULL DEFAULT '{}',
+    backup_schedule_id TEXT NOT NULL DEFAULT '',
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL,
+    UNIQUE(tenant_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS db_nodes (
+    id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL REFERENCES db_clusters(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    container_id TEXT NOT NULL DEFAULT '',
+    volume_name TEXT NOT NULL DEFAULT '',
+    role TEXT NOT NULL DEFAULT 'primary',
+    host TEXT NOT NULL DEFAULT 'localhost',
+    port INTEGER NOT NULL,
+    internal_ip TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'running',
+    created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS db_backups (
+    id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL REFERENCES db_clusters(id) ON DELETE CASCADE,
+    engine TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'completed',
+    size_kb INTEGER NOT NULL DEFAULT 0,
+    storage_path TEXT NOT NULL DEFAULT '',
+    summary TEXT NOT NULL DEFAULT '',
+    triggered_by TEXT NOT NULL DEFAULT 'manual',
+    created_at DATETIME NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_db_clusters_tenant ON db_clusters(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_db_nodes_cluster ON db_nodes(cluster_id);
+CREATE INDEX IF NOT EXISTS idx_db_backups_cluster ON db_backups(cluster_id);
+`,
+	},
 }
