@@ -7059,7 +7059,7 @@ spec:
 
     <!-- MODAL: Pull Image -->
     <div id="pull-image-modal" class="modal-overlay">
-        <div class="modal-dialog">
+        <div class="modal-dialog" style="max-width: 560px;">
             <div class="modal-dialog-header">
                 <div class="modal-dialog-title">
                     <svg class="icon-svg icon-svg-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/></svg>
@@ -7069,11 +7069,30 @@ spec:
             </div>
             <div class="form-group">
                 <label class="form-label">Image Reference</label>
-                <input type="text" id="pull-image-name" class="form-input" placeholder="docker.io/library/redis:alpine">
+                <input type="text" id="pull-image-name" class="form-input" placeholder="e.g. docker.io/library/alpine:latest" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPullImage();}">
             </div>
-            <button class="btn btn-primary" style="width:100%; justify-content:center; margin-top:8px;" onclick="submitPullImage()">
+
+            <!-- Inline Error Alert -->
+            <div id="pull-image-error-box" style="display:none; background:#fff1f2; border:1px solid #fecdd3; color:#be123c; border-radius:8px; padding:10px 12px; font-size:12px; margin-bottom:12px; white-space:pre-wrap; word-break:break-word; max-height:130px; overflow-y:auto;"></div>
+
+            <!-- Live Download Progress & Terminal Stream -->
+            <div id="pull-image-progress-box" style="display:none; background:#f8fafc; border:1px solid var(--pg-border); border-radius:8px; padding:12px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+                    <span id="pull-image-stage" style="font-size:12px; font-weight:700; color:var(--pg-text);">Connecting to registry...</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span id="pull-image-pct" style="font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; color:var(--pg-blue-600);">0%</span>
+                        <span id="pull-image-status-pill" class="pill pill-blue" style="font-size:10px; padding:1px 6px;">PULLING</span>
+                    </div>
+                </div>
+                <div style="height:8px; background:#e2e8f0; border-radius:9999px; overflow:hidden; margin-bottom:10px;">
+                    <div id="pull-image-progress-bar" style="height:100%; width:0%; background:linear-gradient(90deg, #2563eb, #3b82f6); border-radius:9999px; transition:width 0.25s ease, background 0.25s ease;"></div>
+                </div>
+                <pre id="pull-image-logs" style="background:#0f172a; color:#38bdf8; border-radius:6px; padding:10px; margin:0; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.45; max-height:160px; overflow-y:auto; white-space:pre-wrap; word-break:break-word;"></pre>
+            </div>
+
+            <button id="pull-image-submit-btn" class="btn btn-primary" style="width:100%; justify-content:center; margin-top:4px;" onclick="submitPullImage()">
                 <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Pull Image</span>
+                <span id="pull-image-submit-label">Pull Image</span>
             </button>
         </div>
     </div>
@@ -15613,24 +15632,163 @@ spec:
             } catch (e) { console.error(e); }
         }
 
+        function resetPullImageModalState() {
+            const errBox = document.getElementById('pull-image-error-box');
+            const progBox = document.getElementById('pull-image-progress-box');
+            const bar = document.getElementById('pull-image-progress-bar');
+            const pctEl = document.getElementById('pull-image-pct');
+            const stageEl = document.getElementById('pull-image-stage');
+            const pillEl = document.getElementById('pull-image-status-pill');
+            const logsEl = document.getElementById('pull-image-logs');
+            const btn = document.getElementById('pull-image-submit-btn');
+            const lbl = document.getElementById('pull-image-submit-label');
+            const inp = document.getElementById('pull-image-name');
+            if (errBox) { errBox.style.display = 'none'; errBox.innerText = ''; }
+            if (progBox) progBox.style.display = 'none';
+            if (bar) { bar.style.width = '0%'; bar.style.background = 'linear-gradient(90deg, #2563eb, #3b82f6)'; }
+            if (pctEl) pctEl.innerText = '0%';
+            if (stageEl) stageEl.innerText = 'Connecting to registry...';
+            if (pillEl) { pillEl.className = 'pill pill-blue'; pillEl.innerText = 'PULLING'; }
+            if (logsEl) logsEl.innerText = '';
+            if (btn) btn.disabled = false;
+            if (inp) inp.disabled = false;
+            if (lbl) lbl.innerText = 'Pull Image';
+        }
+
+        let pullInFlight = false;
+
         async function submitPullImage() {
-            const image = document.getElementById('pull-image-name').value.trim();
-            if (!image) return;
+            if (pullInFlight) return;
+            const inp = document.getElementById('pull-image-name');
+            const image = (inp?.value || '').trim();
+            const errBox = document.getElementById('pull-image-error-box');
+            const progBox = document.getElementById('pull-image-progress-box');
+            const bar = document.getElementById('pull-image-progress-bar');
+            const pctEl = document.getElementById('pull-image-pct');
+            const stageEl = document.getElementById('pull-image-stage');
+            const pillEl = document.getElementById('pull-image-status-pill');
+            const logsEl = document.getElementById('pull-image-logs');
+            const btn = document.getElementById('pull-image-submit-btn');
+            const lbl = document.getElementById('pull-image-submit-label');
+
+            if (!image) {
+                if (errBox) {
+                    errBox.innerText = 'Please enter an image reference (e.g. docker.io/library/alpine:latest).';
+                    errBox.style.display = 'block';
+                }
+                showToast('Please enter an image reference', 'error');
+                return;
+            }
+
+            pullInFlight = true;
+            if (errBox) { errBox.style.display = 'none'; errBox.innerText = ''; }
+            if (progBox) progBox.style.display = 'block';
+            if (bar) { bar.style.width = '5%'; bar.style.background = 'linear-gradient(90deg, #2563eb, #3b82f6)'; }
+            if (pctEl) pctEl.innerText = '5%';
+            if (stageEl) stageEl.innerText = 'Connecting to registry...';
+            if (pillEl) { pillEl.className = 'pill pill-blue'; pillEl.innerText = 'PULLING'; }
+            if (logsEl) logsEl.innerText = `> podman pull ${image}\n`;
+            if (btn) btn.disabled = true;
+            if (inp) inp.disabled = true;
+            if (lbl) lbl.innerText = 'Pulling Image...';
+
+            const failPull = (msg) => {
+                const errText = (msg || 'Unknown image pull error').trim();
+                if (errBox) { errBox.innerText = errText; errBox.style.display = 'block'; }
+                if (bar) bar.style.background = '#e11d48';
+                if (stageEl) stageEl.innerText = 'Image pull failed';
+                if (pillEl) { pillEl.className = 'pill pill-rose'; pillEl.innerText = 'FAILED'; }
+                if (logsEl) {
+                    logsEl.innerText += `\nERROR: ${errText}\n`;
+                    logsEl.scrollTop = logsEl.scrollHeight;
+                }
+                showToast('Pull failed: ' + errText.split('\n')[0], 'error');
+            };
+
             try {
-                const res = await authFetch('/api/v1/images/pull', {
+                const res = await authFetch('/api/v1/images/pull/stream', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ image })
                 });
-                if (res.ok) {
-                    closeModal('pull-image-modal');
-                    fetchImages();
-                    showToast(`Image '${image}' pulled successfully`, 'success');
-                } else {
-                    showToast('Pull failed: ' + await res.text(), 'error');
+
+                if (!res.ok) {
+                    failPull(await res.text() || `HTTP ${res.status}`);
+                    return;
+                }
+
+                const reader = res.body?.getReader();
+                if (!reader) {
+                    failPull('Streaming response unavailable in browser');
+                    return;
+                }
+
+                const decoder = new TextDecoder();
+                let buf = '';
+                let pullFailed = false;
+                let pullSucceeded = false;
+
+                const processBlock = (block) => {
+                    const lines = block.split('\n');
+                    let evtType = 'message';
+                    let dataLine = '';
+                    for (const l of lines) {
+                        if (l.startsWith('event:')) evtType = l.slice(6).trim();
+                        else if (l.startsWith('data:')) dataLine += l.slice(5).trim();
+                    }
+                    if (!dataLine) return;
+                    let payload = {};
+                    try { payload = JSON.parse(dataLine); } catch (_) { return; }
+
+                    if (evtType === 'progress') {
+                        const pct = typeof payload.percent === 'number' ? payload.percent : 0;
+                        if (bar && pct > 0) bar.style.width = `${pct}%`;
+                        if (pctEl && pct > 0) pctEl.innerText = `${pct}%`;
+                        if (stageEl && payload.stage) stageEl.innerText = payload.stage;
+                        if (logsEl && payload.line) {
+                            logsEl.innerText += payload.line + '\n';
+                            logsEl.scrollTop = logsEl.scrollHeight;
+                        }
+                    } else if (evtType === 'error') {
+                        pullFailed = true;
+                        failPull(payload.error || 'Failed pulling image');
+                    } else if (evtType === 'done') {
+                        pullSucceeded = true;
+                        if (bar) { bar.style.width = '100%'; bar.style.background = '#10b981'; }
+                        if (pctEl) pctEl.innerText = '100%';
+                        if (stageEl) stageEl.innerText = `Pulled ${image} successfully`;
+                        if (pillEl) { pillEl.className = 'pill pill-emerald'; pillEl.innerText = 'COMPLETE'; }
+                        if (logsEl) {
+                            logsEl.innerText += `\n✔ ${payload.message || 'Image pulled successfully'}\n`;
+                            logsEl.scrollTop = logsEl.scrollHeight;
+                        }
+                        fetchImages();
+                        showToast(`Image '${image}' pulled successfully`, 'success');
+                    }
+                };
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buf += decoder.decode(value, { stream: true });
+                    const parts = buf.split('\n\n');
+                    buf = parts.pop() || '';
+                    for (const part of parts) {
+                        if (part.trim()) processBlock(part);
+                    }
+                }
+                if (buf.trim()) processBlock(buf);
+
+                if (!pullFailed && !pullSucceeded) {
+                    failPull('Pull stream ended unexpectedly without confirmation');
                 }
             } catch (e) {
-                showToast('Pull error: ' + e.message, 'error');
+                failPull(e.message || 'Network connection lost while pulling image');
+            } finally {
+                pullInFlight = false;
+                if (btn) btn.disabled = false;
+                if (inp) inp.disabled = false;
+                if (lbl) lbl.innerText = 'Pull Image';
             }
         }
 
@@ -16368,6 +16526,8 @@ spec:
             if (el) {
                 if (id === 'create-lb-modal') {
                     selectLBCreateType('layer7');
+                } else if (id === 'pull-image-modal') {
+                    resetPullImageModalState();
                 }
                 el.classList.add('open');
                 const firstInput = el.querySelector('input:not([type=hidden]), textarea, select');
@@ -17711,21 +17871,12 @@ spec:
         async function pullCurrentImage() {
             if (!currentImageDetails) return;
             const target = (currentImageDetails.repo_tags && currentImageDetails.repo_tags[0]) || currentImageDetails.id;
-            try {
-                showToast(`Pulling '${target}'...`, 'info');
-                const res = await authFetch('/api/v1/images/pull', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ image: target })
-                });
-                if (res.ok) {
-                    showToast(`Successfully refreshed '${target}'`, 'success');
-                    openImageDetails(target);
-                } else {
-                    showToast('Pull failed: ' + await res.text(), 'error');
-                }
-            } catch (e) {
-                showToast('Error pulling image: ' + e.message, 'error');
+            const inp = document.getElementById('pull-image-name');
+            openModal('pull-image-modal');
+            if (inp) inp.value = target;
+            await submitPullImage();
+            if (document.getElementById('pull-image-status-pill')?.innerText === 'COMPLETE') {
+                openImageDetails(target);
             }
         }
 

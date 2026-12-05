@@ -114,17 +114,62 @@ func (m *MockRuntime) BuildImage(ctx context.Context, contextDir, containerfileP
 }
 
 func (m *MockRuntime) PullImage(ctx context.Context, image string) error {
+	if strings.HasPrefix(image, "invalid/") || strings.Contains(image, ":nonexistent") {
+		return fmt.Errorf("Error: initializing source docker://%s: reading manifest nonexistent in %s: manifest unknown", image, image)
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	repo := image
+	tag := "latest"
+	if idx := strings.LastIndex(image, ":"); idx > strings.LastIndex(image, "/") {
+		repo = image[:idx]
+		tag = image[idx+1:]
+	}
 	m.Images[image] = &ImageSummary{
 		ID:         fmt.Sprintf("img-%d", time.Now().UnixNano())[:12],
-		Repository: image,
-		Tag:        "latest",
+		Repository: repo,
+		Tag:        tag,
 		Size:       "28.5 MB",
 		Created:    time.Now().Format(time.RFC3339),
 	}
 	return nil
+}
+
+func (m *MockRuntime) PullImageStream(ctx context.Context, image string, onLine func(line string)) error {
+	steps := []string{
+		fmt.Sprintf("Trying to pull %s...", image),
+		"Getting image source signatures",
+	}
+	for _, s := range steps {
+		if onLine != nil {
+			onLine(s)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(60 * time.Millisecond):
+		}
+	}
+	if strings.HasPrefix(image, "invalid/") || strings.Contains(image, ":nonexistent") {
+		return fmt.Errorf("Error: initializing source docker://%s: reading manifest nonexistent: manifest unknown", image)
+	}
+	dlSteps := []string{
+		"Copying blob sha256:4f4fb700ef54 done   |  12.4 MiB / 12.4 MiB (100%)",
+		"Copying config sha256:9f2c8b13a401 done",
+		"Writing manifest to image destination",
+	}
+	for _, s := range dlSteps {
+		if onLine != nil {
+			onLine(s)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(60 * time.Millisecond):
+		}
+	}
+	return m.PullImage(ctx, image)
 }
 
 func (m *MockRuntime) RemoveImage(ctx context.Context, idOrTag string, force bool) error {

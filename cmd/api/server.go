@@ -10,8 +10,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"procloud.io/procloud/internal/audit"
@@ -430,6 +432,7 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /api/v1/images", s.authRequired(s.handleListImages))
 	s.mux.HandleFunc("GET /api/v1/images/{id...}", s.authRequired(s.handleInspectImage))
 	s.mux.HandleFunc("POST /api/v1/images/pull", s.writeRequired(s.handlePullImage))
+	s.mux.HandleFunc("POST /api/v1/images/pull/stream", s.writeRequired(s.handlePullImageStream))
 	s.mux.HandleFunc("POST /api/v1/images/build", s.writeRequired(s.handleBuildImage))
 	s.mux.HandleFunc("POST /api/v1/images/bulk-delete", s.writeRequired(s.handleBulkRemoveImages))
 	s.mux.HandleFunc("DELETE /api/v1/images/{id}", s.writeRequired(s.handleRemoveImage))
@@ -1418,15 +1421,133 @@ func (s *Server) handlePullImage(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Image string `json:"image"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Image == "" {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Image) == "" {
 		http.Error(w, "image name is required", http.StatusBadRequest)
 		return
 	}
-	if err := s.runtime.PullImage(r.Context(), req.Image); err != nil {
+	if err := s.runtime.PullImage(r.Context(), strings.TrimSpace(req.Image)); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	respondJSON(w, http.StatusOK, map[string]string{"message": "image pulled successfully", "image": req.Image})
+	respondJSON(w, http.StatusOK, map[string]string{"message": "image pulled successfully", "image": strings.TrimSpace(req.Image)})
+}
+
+var pullPctRe = regexp.MustCompile(`(\d{1,3})%`)
+
+func estimatePullStage(line string, curPct int) (int, string) {
+	low := strings.ToLower(line)
+	stage := "Pulling image..."
+	pct := curPct
+
+	switch {
+	case strings.Contains(low, "trying to pull") || strings.Contains(low, "resolving"):
+		stage = "Resolving registry..."
+		if pct < 10 {
+			pct = 10
+		}
+	case strings.Contains(low, "getting image source signatures"):
+		stage = "Checking image signatures..."
+		if pct < 20 {
+			pct = 20
+		}
+	case strings.Contains(low, "copying blob"):
+		stage = "Downloading image layers..."
+		if m := pullPctRe.FindStringSubmatch(line); len(m) == 2 {
+			if p, err := strconv.Atoi(m[1]); err == nil {
+				mapped := 20 + (p*60)/100
+				if mapped > pct {
+					pct = mapped
+				}
+			}
+		} else if strings.Contains(low, "done") || strings.Contains(low, "skipped") {
+			if pct < 75 {
+				pct += 12
+			}
+		} else if pct < 65 {
+			pct += 5
+		}
+		if pct > 85 {
+			pct = 85
+		}
+	case strings.Contains(low, "copying config"):
+		stage = "Downloading image config..."
+		if pct < 88 {
+			pct = 88
+		}
+	case strings.Contains(low, "writing manifest") || strings.Contains(low, "storing signatures"):
+		stage = "Writing manifest & registering image..."
+		if pct < 95 {
+			pct = 95
+		}
+	}
+	return pct, stage
+}
+
+func (s *Server) handlePullImageStream(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Image string `json:"image"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.Image) == "" {
+		http.Error(w, "image name is required", http.StatusBadRequest)
+		return
+	}
+	image := strings.TrimSpace(req.Image)
+
+	// Allow long-running image downloads without hitting HTTP Server WriteTimeout
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Time{})
+
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+
+	flusher, _ := w.(http.Flusher)
+	var sseMu sync.Mutex
+	sendEvent := func(evt string, payload any) {
+		b, _ := json.Marshal(payload)
+		sseMu.Lock()
+		_, _ = fmt.Fprintf(w, "event: %s\ndata: %s\n\n", evt, b)
+		if flusher != nil {
+			flusher.Flush()
+		}
+		sseMu.Unlock()
+	}
+
+	pct := 5
+	sendEvent("progress", map[string]any{
+		"line":    fmt.Sprintf("Starting podman pull %s...", image),
+		"percent": pct,
+		"stage":   "Connecting to registry...",
+	})
+
+	var pullErr error
+	if streamer, ok := s.runtime.(podman.ImagePullStreamer); ok {
+		pullErr = streamer.PullImageStream(r.Context(), image, func(line string) {
+			var stage string
+			pct, stage = estimatePullStage(line, pct)
+			sendEvent("progress", map[string]any{
+				"line":    line,
+				"percent": pct,
+				"stage":   stage,
+			})
+		})
+	} else {
+		pullErr = s.runtime.PullImage(r.Context(), image)
+	}
+
+	if pullErr != nil {
+		sendEvent("error", map[string]any{
+			"error": pullErr.Error(),
+			"image": image,
+		})
+		return
+	}
+
+	sendEvent("done", map[string]any{
+		"message": fmt.Sprintf("Image '%s' pulled successfully", image),
+		"image":   image,
+		"percent": 100,
+	})
 }
 
 func (s *Server) handleBuildImage(w http.ResponseWriter, r *http.Request) {

@@ -1,18 +1,26 @@
 package podman
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 )
+
+// ImagePullStreamer is optionally implemented by runtimes that support streaming pull progress lines.
+type ImagePullStreamer interface {
+	PullImageStream(ctx context.Context, image string, onLine func(line string)) error
+}
 
 // ContainerRuntime defines the interface for full container, pod, volume, and image management.
 type ContainerRuntime interface {
@@ -487,9 +495,80 @@ func (p *PodmanCLI) BuildImage(ctx context.Context, contextDir, containerfilePat
 	return digest, nil
 }
 
+var ansiEscapeRe = regexp.MustCompile(`\x1b\[[0-9;]*[a-zA-Z]`)
+
+func splitCRorLF(data []byte, atEOF bool) (advance int, token []byte, err error) {
+	if atEOF && len(data) == 0 {
+		return 0, nil, nil
+	}
+	if i := bytes.IndexAny(data, "\r\n"); i >= 0 {
+		return i + 1, data[0:i], nil
+	}
+	if atEOF {
+		return len(data), data, nil
+	}
+	return 0, nil, nil
+}
+
 func (p *PodmanCLI) PullImage(ctx context.Context, image string) error {
 	cmd := exec.CommandContext(ctx, p.binPath, "pull", image)
-	return cmd.Run()
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		msg := strings.TrimSpace(ansiEscapeRe.ReplaceAllString(string(out), ""))
+		if msg != "" {
+			return fmt.Errorf("%s (%w)", msg, err)
+		}
+		return fmt.Errorf("podman pull %s failed: %w", image, err)
+	}
+	return nil
+}
+
+func (p *PodmanCLI) PullImageStream(ctx context.Context, image string, onLine func(line string)) error {
+	pr, pw := io.Pipe()
+	cmd := exec.CommandContext(ctx, p.binPath, "pull", image)
+	cmd.Stdout = pw
+	cmd.Stderr = pw
+
+	if err := cmd.Start(); err != nil {
+		_ = pw.Close()
+		_ = pr.Close()
+		return fmt.Errorf("failed starting podman pull: %w", err)
+	}
+
+	var tail []string
+	scanDone := make(chan struct{})
+	go func() {
+		defer close(scanDone)
+		scanner := bufio.NewScanner(pr)
+		scanner.Buffer(make([]byte, 4096), 64*1024)
+		scanner.Split(splitCRorLF)
+		for scanner.Scan() {
+			line := strings.TrimSpace(ansiEscapeRe.ReplaceAllString(scanner.Text(), ""))
+			if line == "" {
+				continue
+			}
+			tail = append(tail, line)
+			if len(tail) > 15 {
+				tail = tail[len(tail)-15:]
+			}
+			if onLine != nil {
+				onLine(line)
+			}
+		}
+	}()
+
+	waitErr := cmd.Wait()
+	_ = pw.Close()
+	<-scanDone
+	_ = pr.Close()
+
+	if waitErr != nil {
+		if len(tail) > 0 {
+			return fmt.Errorf("%s", strings.Join(tail, "\n"))
+		}
+		return fmt.Errorf("podman pull %s failed: %w", image, waitErr)
+	}
+	return nil
 }
 
 func (p *PodmanCLI) RemoveImage(ctx context.Context, idOrTag string, force bool) error {
