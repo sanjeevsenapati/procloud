@@ -1725,12 +1725,41 @@
             border-color: transparent #0f172a transparent transparent;
         }
 
-        /* Platform Versions Section (Below of Left Side Menu) */
+        /* Platform Versions Section (Hidden by default; shown on hover and stays visible) */
         .sidebar-versions-panel {
-            padding: 10px 14px;
+            max-height: 0;
+            opacity: 0;
+            padding: 0 14px;
+            overflow: hidden;
             background: #f8fafc;
+            border-top: 0 solid #e2e8f0;
+            transition: max-height 0.24s ease, opacity 0.2s ease, padding 0.2s ease;
+            pointer-events: none;
+        }
+        .sidebar-versions-panel.versions-visible {
+            max-height: 180px;
+            opacity: 1;
+            padding: 10px 14px;
             border-top: 1px solid #e2e8f0;
-            transition: all 0.2s ease;
+            pointer-events: auto;
+        }
+        .sidebar-version-hide-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--pg-text-muted);
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.15s ease;
+        }
+        .sidebar-version-hide-btn:hover {
+            background: #e2e8f0;
+            color: var(--pg-text);
         }
         .sidebar-version-header {
             display: flex;
@@ -1778,8 +1807,13 @@
 
         /* Collapsed Versions Panel */
         aside.progit-sidebar.collapsed .sidebar-versions-panel {
-            padding: 8px 4px;
+            padding: 0 4px;
             background: transparent;
+            border-top: 0 solid #f1f5f9;
+        }
+        aside.progit-sidebar.collapsed .sidebar-versions-panel.versions-visible {
+            max-height: 90px;
+            padding: 8px 4px;
             border-top: 1px solid #f1f5f9;
         }
         aside.progit-sidebar.collapsed .sidebar-versions-expanded {
@@ -2433,7 +2467,12 @@
                             <span class="sidebar-version-status-dot"></span>
                             <span style="font-size:10px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:var(--pg-text-muted);">Platform Versions</span>
                         </div>
-                        <span class="pill pill-emerald" style="font-size:9px; padding:1px 5px; font-weight:700;">LIVE</span>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            <span class="pill pill-emerald" style="font-size:9px; padding:1px 5px; font-weight:700;">LIVE</span>
+                            <button type="button" class="sidebar-version-hide-btn" onclick="hidePlatformVersions(event)" title="Hide versions">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                        </div>
                     </div>
                     <div class="sidebar-version-list">
                         <div class="sidebar-version-row">
@@ -2465,8 +2504,8 @@
                 </div>
             </div>
 
-            <div class="sidebar-footer">
-                <div class="sidebar-footer-info">
+            <div class="sidebar-footer" id="sidebar-footer-trigger">
+                <div class="sidebar-footer-info" title="Hover to view platform versions">
                     <div class="sidebar-footer-dot"></div>
                     <span class="sidebar-footer-text" id="sidebar-node-status">Podman Ready</span>
                 </div>
@@ -10100,6 +10139,26 @@ spec:
                 });
                 chip.addEventListener('mouseleave', hideTip);
             }
+
+            const footerTrigger = document.getElementById('sidebar-footer-trigger');
+            if (footerTrigger && !footerTrigger.dataset.boundHover) {
+                footerTrigger.dataset.boundHover = '1';
+                footerTrigger.addEventListener('mouseenter', () => revealPlatformVersions());
+            }
+        }
+
+        let versionsSuppressHoverUntil = 0;
+        function revealPlatformVersions() {
+            if (Date.now() < versionsSuppressHoverUntil) return;
+            const panel = document.getElementById('sidebar-versions-panel');
+            if (panel) panel.classList.add('versions-visible');
+        }
+
+        function hidePlatformVersions(e) {
+            if (e) e.stopPropagation();
+            versionsSuppressHoverUntil = Date.now() + 800;
+            const panel = document.getElementById('sidebar-versions-panel');
+            if (panel) panel.classList.remove('versions-visible');
         }
 
         // Platform & Runtime Versions Loader
