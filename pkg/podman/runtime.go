@@ -649,8 +649,10 @@ func (p *PodmanCLI) ListContainers(ctx context.Context, all bool) ([]*ContainerS
 		Pod     string            `json:"Pod"`
 		Labels  map[string]string `json:"Labels"`
 		Ports   []struct {
-			HostPort      int `json:"hostPort"`
-			ContainerPort int `json:"containerPort"`
+			HostPort      int `json:"host_port"`
+			HostPortCamel int `json:"hostPort"`
+			ContainerPort int `json:"container_port"`
+			CtrPortCamel  int `json:"containerPort"`
 		} `json:"Ports"`
 	}
 	if err := json.Unmarshal(out, &raw); err != nil {
@@ -661,7 +663,21 @@ func (p *PodmanCLI) ListContainers(ctx context.Context, all bool) ([]*ContainerS
 	for _, c := range raw {
 		var ports []string
 		for _, port := range c.Ports {
-			ports = append(ports, fmt.Sprintf("%d:%d", port.HostPort, port.ContainerPort))
+			hp := port.HostPort
+			if hp == 0 {
+				hp = port.HostPortCamel
+			}
+			cp := port.ContainerPort
+			if cp == 0 {
+				cp = port.CtrPortCamel
+			}
+			if hp > 0 && cp > 0 {
+				ports = append(ports, fmt.Sprintf("%d:%d", hp, cp))
+			} else if cp > 0 {
+				ports = append(ports, fmt.Sprintf("%d", cp))
+			} else if hp > 0 {
+				ports = append(ports, fmt.Sprintf("%d", hp))
+			}
 		}
 		idShort := c.Id
 		if len(idShort) > 12 {

@@ -11506,26 +11506,29 @@ spec:
                 const st = (c.state || '').toLowerCase();
                 const statePillClass = st === 'running' ? 'pill-running' : (st === 'created' || st === 'paused' ? 'pill-blue' : 'pill-stopped');
                 const portList = Array.isArray(c.ports) && c.ports.length > 0
-                    ? c.ports.slice(0, 3).map(p => `<code style="font-size:11px; background:#f1f5f9; padding:1px 5px; border-radius:4px;">${escapeHtml(p)}</code>`).join(' ') +
-                      (c.ports.length > 3 ? ` <span style="font-size:11px; color:var(--pg-text-muted);">+${c.ports.length - 3}</span>` : '')
+                    ? c.ports.slice(0, 2).map(p => `<code style="font-size:11px; background:#f1f5f9; padding:1px 5px; border-radius:4px; white-space:nowrap;">${escapeHtml(p)}</code>`).join(' ') +
+                      (c.ports.length > 2 ? ` <span style="font-size:11px; color:var(--pg-text-muted);" title="${escapeHtml(c.ports.join(', '))}">+${c.ports.length - 2}</span>` : '')
                     : '<span style="color:var(--pg-text-muted); font-size:11px;">None</span>';
                 const createdMs = c.created ? new Date(c.created).getTime() : 0;
-                const createdStr = createdMs > 946684800000 ? new Date(createdMs).toLocaleString() : 'n/a';
+                const createdStr = createdMs > 946684800000
+                    ? new Date(createdMs).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + new Date(createdMs).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+                    : 'n/a';
+                const orgShort = orgName === 'Default Organization' ? 'Default' : orgName;
                 return `
                 <tr>
-                    <td>
-                        <div style="display:flex; flex-direction:column; gap:3px;">
-                            <a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700; text-decoration:none;" onclick="openContainerDetails('${escapeHtml(c.id)}')">${escapeHtml(name)}</a>
-                            ${renderTagBadges(c.labels)}
+                    <td style="max-width:240px;">
+                        <div style="display:flex; flex-direction:column; gap:3px; max-width:230px; overflow:hidden;">
+                            <a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(name)}" onclick="openContainerDetails('${escapeHtml(c.id)}')">${escapeHtml(name)}</a>
+                            <div style="display:flex; flex-wrap:wrap; gap:3px; max-width:230px;">${renderTagBadges(c.labels)}</div>
                         </div>
                     </td>
-                    <td><span class="pill pill-blue" style="font-size:11px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>${escapeHtml(orgName)}</span></td>
-                    <td><code style="color:var(--pg-blue-600); font-size:11px;">${escapeHtml(c.id)}</code></td>
-                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(c.image || '')}"><code style="font-size:11px;">${escapeHtml(c.image || '')}</code></td>
-                    <td><span class="pill ${statePillClass}">${escapeHtml(c.state || 'unknown')}</span></td>
-                    <td><div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${portList}</div></td>
+                    <td style="white-space:nowrap;"><span class="pill pill-blue" style="font-size:11px;" title="${escapeHtml(orgName)}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>${escapeHtml(orgShort)}</span></td>
+                    <td style="white-space:nowrap;"><code style="color:var(--pg-blue-600); font-size:11px;">${escapeHtml(c.id)}</code></td>
+                    <td style="max-width:155px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(c.image || '')}"><code style="font-size:11px;">${escapeHtml(c.image || '')}</code></td>
+                    <td style="white-space:nowrap;"><span class="pill ${statePillClass}">${escapeHtml(c.state || 'unknown')}</span></td>
+                    <td style="max-width:130px;"><div style="display:flex; flex-wrap:wrap; gap:3px; align-items:center;">${portList}</div></td>
                     <td style="font-size:11px; color:var(--pg-text-secondary); white-space:nowrap;">${escapeHtml(createdStr)}</td>
-                    <td>
+                    <td style="text-align:right; white-space:nowrap;">
                         <div class="table-actions">
                             <button class="btn btn-sm btn-outline-primary" title="View Details" onclick="openContainerDetails('${escapeHtml(c.id)}')">
                                 <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
