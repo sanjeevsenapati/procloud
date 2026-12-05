@@ -624,6 +624,11 @@ func (p *PodmanCLI) InspectImage(ctx context.Context, idOrName string) (*ImageIn
 // -------------------------------------------------------------
 
 func (p *PodmanCLI) ListContainers(ctx context.Context, all bool) ([]*ContainerSummary, error) {
+	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 15*time.Second)
+		defer cancel()
+	}
 	args := []string{"ps", "--format", "json"}
 	if all {
 		args = append(args, "-a")

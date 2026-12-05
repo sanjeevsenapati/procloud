@@ -290,6 +290,21 @@
             background: var(--pg-light-blue);
         }
 
+        .btn-primary.btn-sm,
+        .btn-sm.btn-primary {
+            background: var(--pg-blue-600) !important;
+            border-color: var(--pg-blue-600) !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25) !important;
+        }
+        .btn-primary.btn-sm:hover,
+        .btn-sm.btn-primary:hover {
+            background: var(--pg-blue-700) !important;
+            border-color: var(--pg-blue-700) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35) !important;
+        }
+
         /* Icon Button: Crisp 28x28 rounded box with centered SVG icon */
         .btn-icon,
         .btn.btn-icon,
@@ -2862,32 +2877,46 @@
         <!-- 2. CONTAINERS TAB -->
         <div id="tab-containers" class="tab-content">
             <div class="pg-box">
-                <div class="pg-box-header">
-                    <div class="pg-box-title">
+                <div class="pg-box-header" style="flex-wrap:wrap; gap:10px;">
+                    <div class="pg-box-title" style="gap:10px; flex-wrap:wrap;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.12 6.4-6-4.2a3 3 0 0 0-3.36 0l-6 4.2A3 3 0 0 0 4.5 9v6a3 3 0 0 0 1.26 2.4l6 4.2a3 3 0 0 0 3.36 0l6-4.2A3 3 0 0 0 22.5 15V9a3 3 0 0 0-1.38-2.6Z"/></svg>
-                        <span>Podman Desktop Container Provisioning</span>
-                    </div>
-                    <div style="display:flex; gap: 8px; align-items:center; flex-wrap:wrap;">
-                        <div style="position:relative; display:inline-flex; align-items:center;">
-                            <svg class="icon-svg" style="position:absolute; left:8px; width:13px; height:13px; color:var(--pg-text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="ctr-search-input" class="form-input form-input-sm" style="width:220px; padding-left:26px;" placeholder="Filter containers (name, id, tag)..." oninput="filterAndRenderContainers()">
+                        <span>Podman Container Workloads</span>
+                        <div style="display:inline-flex; gap:6px; align-items:center;">
+                            <span id="ctr-stat-total" class="pill pill-blue" style="font-size:11px; padding:2px 8px;">0 Total</span>
+                            <span id="ctr-stat-running" class="pill pill-healthy" style="font-size:11px; padding:2px 8px;">0 Running</span>
+                            <span id="ctr-stat-stopped" class="pill pill-slate" style="font-size:11px; padding:2px 8px;">0 Stopped</span>
                         </div>
-                        <select id="ctr-state-filter" class="form-input form-input-sm" style="width:auto;" onchange="filterAndRenderContainers()" title="Filter by State">
-                            <option value="">All States</option>
-                            <option value="running">Running</option>
-                            <option value="stopped">Stopped / Exited</option>
-                            <option value="created">Created</option>
-                            <option value="paused">Paused</option>
-                        </select>
-                        <select id="ctr-org-filter" class="form-input form-input-sm" style="width:auto;" onchange="filterAndRenderContainers()" title="Filter by Organization">
-                            <option value="">All Organizations</option>
-                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
                         <button class="btn btn-sm" onclick="fetchContainers(true)" title="Fetch and refresh all containers">
                             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                             <span>Refresh</span>
                         </button>
-                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="openModal('run-container-modal')">+ Create &amp; Run Container</button>
+                        <button class="btn btn-primary btn-sm rbac-write-only" onclick="openModal('run-container-modal')">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Create &amp; Run Container</span>
+                        </button>
                     </div>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 16px; background:#f8fafc; border-bottom:1px solid var(--pg-border-subtle);">
+                    <div style="position:relative; display:flex; align-items:center; flex:1 1 260px; min-width:220px; max-width:420px;">
+                        <svg class="icon-svg" style="position:absolute; left:10px; width:14px; height:14px; color:var(--pg-text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="ctr-search-input" class="form-input form-input-sm" style="width:100%; padding-left:30px;" placeholder="Filter by name, ID, image, state, port, or tag..." oninput="filterAndRenderContainers()">
+                    </div>
+                    <select id="ctr-state-filter" class="form-input form-input-sm" style="width:165px;" onchange="filterAndRenderContainers()" title="Filter by State">
+                        <option value="">All States</option>
+                        <option value="running">Running</option>
+                        <option value="stopped">Stopped / Exited</option>
+                        <option value="created">Created</option>
+                        <option value="paused">Paused</option>
+                    </select>
+                    <select id="ctr-org-filter" class="form-input form-input-sm" style="width:190px;" onchange="filterAndRenderContainers()" title="Filter by Organization">
+                        <option value="">All Organizations</option>
+                    </select>
+                    <button type="button" id="ctr-clear-filters-btn" class="btn btn-sm" onclick="clearContainerFilters()" style="display:none;">
+                        <span>Clear Filters</span>
+                    </button>
+                    <span id="ctr-filter-count" style="margin-left:auto; font-size:11px; color:var(--pg-text-muted); font-weight:600;"></span>
                 </div>
                 <div style="overflow-x:auto;">
                     <table class="pg-table">
@@ -11353,6 +11382,17 @@ spec:
         let allContainers = [];
         let ctrSortKey = 'name';
         let ctrSortDir = 'asc';
+        let ctrFetchInFlight = false;
+
+        function clearContainerFilters() {
+            const s = document.getElementById('ctr-search-input');
+            const st = document.getElementById('ctr-state-filter');
+            const org = document.getElementById('ctr-org-filter');
+            if (s) s.value = '';
+            if (st) st.value = '';
+            if (org && !org.disabled) org.value = '';
+            filterAndRenderContainers();
+        }
 
         function sortContainers(key) {
             if (ctrSortKey === key) {
@@ -11371,22 +11411,44 @@ spec:
 
             const search = (document.getElementById('ctr-search-input')?.value || '').toLowerCase().trim();
             const stateFilter = (document.getElementById('ctr-state-filter')?.value || '').toLowerCase().trim();
-            const orgFilter = (document.getElementById('ctr-org-filter')?.value || '').trim();
+            const orgEl = document.getElementById('ctr-org-filter');
+            const orgFilter = (orgEl?.value || '').trim();
+
+            const runningTotal = allContainers.filter(c => (c.state || '').toLowerCase() === 'running').length;
+            const stoppedTotal = allContainers.length - runningTotal;
+            const totEl = document.getElementById('ctr-stat-total');
+            const runEl = document.getElementById('ctr-stat-running');
+            const stpEl = document.getElementById('ctr-stat-stopped');
+            if (totEl) totEl.innerText = `${allContainers.length} Total`;
+            if (runEl) runEl.innerText = `${runningTotal} Running`;
+            if (stpEl) stpEl.innerText = `${stoppedTotal} Stopped`;
+
+            const clearBtn = document.getElementById('ctr-clear-filters-btn');
+            if (clearBtn) {
+                const hasCustomOrg = orgFilter && !(orgEl && orgEl.disabled);
+                clearBtn.style.display = (search || stateFilter || hasCustomOrg) ? 'inline-flex' : 'none';
+            }
 
             let filtered = allContainers.filter(c => {
-                const name = (c.names && c.names[0]) ? c.names[0] : (c.id || '');
-                const orgName = (c.labels && (c.labels['procloud.io/org-name'] || c.labels['procloud.io/organization'])) || 'Default';
-                const orgId = (c.labels && (c.labels['procloud.io/tenant-id'] || c.labels['procloud.io/organization'])) || '';
-                const state = (c.state || '').toLowerCase();
+                const name = (Array.isArray(c.names) && c.names[0]) ? c.names[0] : (c.name || c.id || '');
+                const orgName = (c.labels && (c.labels['procloud.io/org-name'] || c.labels['procloud.io/organization'])) || 'Default Organization';
+                const orgId = (c.labels && (c.labels['procloud.io/tenant-id'] || c.labels['procloud.io/organization'])) || 'tnt-default';
+                const state = (c.state || '').toLowerCase().trim();
+                const status = (c.status || '').toLowerCase();
                 const id = c.id || '';
                 const image = c.image || '';
-                const ports = c.ports ? c.ports.join(', ') : '';
+                const pod = c.pod || '';
+                const ports = Array.isArray(c.ports) ? c.ports.join(', ') : '';
 
                 if (search) {
                     const matchSearch = name.toLowerCase().includes(search) ||
                         orgName.toLowerCase().includes(search) ||
+                        orgId.toLowerCase().includes(search) ||
                         id.toLowerCase().includes(search) ||
                         image.toLowerCase().includes(search) ||
+                        state.includes(search) ||
+                        status.includes(search) ||
+                        pod.toLowerCase().includes(search) ||
                         ports.toLowerCase().includes(search) ||
                         matchesTagsOrLabels(c.labels, search);
                     if (!matchSearch) return false;
@@ -11407,11 +11469,18 @@ spec:
                 return true;
             });
 
+            const countEl = document.getElementById('ctr-filter-count');
+            if (countEl) {
+                countEl.innerText = filtered.length === allContainers.length
+                    ? `Showing all ${allContainers.length} container(s)`
+                    : `Showing ${filtered.length} of ${allContainers.length} container(s)`;
+            }
+
             filtered.sort((a, b) => {
-                const aName = (a.names && a.names[0]) ? a.names[0] : (a.id || '');
-                const bName = (b.names && b.names[0]) ? b.names[0] : (b.id || '');
-                const aOrg = (a.labels && (a.labels['procloud.io/org-name'] || a.labels['procloud.io/organization'])) || 'Default';
-                const bOrg = (b.labels && (b.labels['procloud.io/org-name'] || b.labels['procloud.io/organization'])) || 'Default';
+                const aName = (Array.isArray(a.names) && a.names[0]) ? a.names[0] : (a.name || a.id || '');
+                const bName = (Array.isArray(b.names) && b.names[0]) ? b.names[0] : (b.name || b.id || '');
+                const aOrg = (a.labels && (a.labels['procloud.io/org-name'] || a.labels['procloud.io/organization'])) || 'Default Organization';
+                const bOrg = (b.labels && (b.labels['procloud.io/org-name'] || b.labels['procloud.io/organization'])) || 'Default Organization';
                 let valA, valB;
                 switch (ctrSortKey) {
                     case 'name': valA = aName; valB = bName; break;
@@ -11432,22 +11501,30 @@ spec:
             }
 
             tbody.innerHTML = filtered.map(c => {
-                const name = c.names ? c.names[0] : c.id;
+                const name = (Array.isArray(c.names) && c.names[0]) ? c.names[0] : (c.name || c.id);
                 const orgName = (c.labels && (c.labels['procloud.io/org-name'] || c.labels['procloud.io/organization'])) || 'Default';
+                const st = (c.state || '').toLowerCase();
+                const statePillClass = st === 'running' ? 'pill-running' : (st === 'created' || st === 'paused' ? 'pill-blue' : 'pill-stopped');
+                const portList = Array.isArray(c.ports) && c.ports.length > 0
+                    ? c.ports.slice(0, 3).map(p => `<code style="font-size:11px; background:#f1f5f9; padding:1px 5px; border-radius:4px;">${escapeHtml(p)}</code>`).join(' ') +
+                      (c.ports.length > 3 ? ` <span style="font-size:11px; color:var(--pg-text-muted);">+${c.ports.length - 3}</span>` : '')
+                    : '<span style="color:var(--pg-text-muted); font-size:11px;">None</span>';
+                const createdMs = c.created ? new Date(c.created).getTime() : 0;
+                const createdStr = createdMs > 946684800000 ? new Date(createdMs).toLocaleString() : 'n/a';
                 return `
                 <tr>
                     <td>
-                        <div style="display:flex; flex-direction:column; gap:2px;">
+                        <div style="display:flex; flex-direction:column; gap:3px;">
                             <a href="javascript:void(0)" style="color:var(--pg-blue-600); font-weight:700; text-decoration:none;" onclick="openContainerDetails('${escapeHtml(c.id)}')">${escapeHtml(name)}</a>
                             ${renderTagBadges(c.labels)}
                         </div>
                     </td>
                     <td><span class="pill pill-blue" style="font-size:11px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>${escapeHtml(orgName)}</span></td>
-                    <td><code style="color:var(--pg-blue-600);">${escapeHtml(c.id)}</code></td>
-                    <td><code>${escapeHtml(c.image)}</code></td>
-                    <td><span class="pill pill-${c.state === 'running' ? 'running' : 'stopped'}">${escapeHtml(c.state)}</span></td>
-                    <td>${c.ports ? escapeHtml(c.ports.join(', ')) : 'None'}</td>
-                    <td>${c.created ? new Date(c.created).toLocaleTimeString() : 'n/a'}</td>
+                    <td><code style="color:var(--pg-blue-600); font-size:11px;">${escapeHtml(c.id)}</code></td>
+                    <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(c.image || '')}"><code style="font-size:11px;">${escapeHtml(c.image || '')}</code></td>
+                    <td><span class="pill ${statePillClass}">${escapeHtml(c.state || 'unknown')}</span></td>
+                    <td><div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${portList}</div></td>
+                    <td style="font-size:11px; color:var(--pg-text-secondary); white-space:nowrap;">${escapeHtml(createdStr)}</td>
                     <td>
                         <div class="table-actions">
                             <button class="btn btn-sm btn-outline-primary" title="View Details" onclick="openContainerDetails('${escapeHtml(c.id)}')">
@@ -11455,12 +11532,12 @@ spec:
                                 <span>Details</span>
                             </button>
                             ${canWrite() ? `
-                            ${c.state === 'running'
-                                ? `<button class="btn btn-sm btn-icon btn-outline-amber" title="Stop Container" onclick="stopContainer('${c.id}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>`
-                                : `<button class="btn btn-sm btn-icon btn-outline-emerald" title="Start Container" onclick="startContainer('${c.id}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>`
+                            ${st === 'running'
+                                ? `<button class="btn btn-sm btn-icon btn-outline-amber" title="Stop Container" onclick="stopContainer('${escapeHtml(c.id)}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>`
+                                : `<button class="btn btn-sm btn-icon btn-outline-emerald" title="Start Container" onclick="startContainer('${escapeHtml(c.id)}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>`
                             }
-                            <button class="btn btn-sm btn-icon btn-outline-slate" title="Restart Container" onclick="restartContainer('${c.id}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></button>
-                            <button class="btn btn-sm btn-icon btn-outline-rose" title="Delete Container" onclick="removeContainer('${c.id}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                            <button class="btn btn-sm btn-icon btn-outline-slate" title="Restart Container" onclick="restartContainer('${escapeHtml(c.id)}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg></button>
+                            <button class="btn btn-sm btn-icon btn-outline-rose" title="Delete Container" onclick="removeContainer('${escapeHtml(c.id)}', '${escapeHtml(name)}')"><svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                             ` : ''}
                         </div>
                     </td>
@@ -11469,13 +11546,18 @@ spec:
             }).join('');
         }
 
-        async function fetchContainers(all = false) {
+        async function fetchContainers(all = true) {
+            if (ctrFetchInFlight) return;
+            ctrFetchInFlight = true;
             try {
                 let url = `/api/v1/containers${all ? '?all=true' : ''}`;
                 if (activeOrgFilter) {
                     url += (url.includes('?') ? '&' : '?') + `tenant_id=${encodeURIComponent(activeOrgFilter)}`;
                 }
                 const res = await authFetch(url);
+                if (!res.ok) {
+                    throw new Error(await res.text() || `HTTP ${res.status}`);
+                }
                 allContainers = await res.json() || [];
                 const badge = document.getElementById('tab-badge-containers');
                 if (badge) badge.innerText = allContainers.length;
@@ -11484,6 +11566,8 @@ spec:
                 console.error('fetchContainers error:', err);
                 const tbody = document.getElementById('containers-table');
                 if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 24px; color:var(--pg-rose);">Failed to load containers: ${escapeHtml(err.message)}</td></tr>`;
+            } finally {
+                ctrFetchInFlight = false;
             }
         }
 
