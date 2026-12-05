@@ -120,10 +120,11 @@ type SecretSummary struct {
 }
 
 type SecretCreateOptions struct {
-	Name   string            `json:"name"`
-	Driver string            `json:"driver,omitempty"` // default "file"
-	Data   string            `json:"data"`
-	Labels map[string]string `json:"labels,omitempty"`
+	Name    string            `json:"name"`
+	Driver  string            `json:"driver,omitempty"` // default "file"
+	Data    string            `json:"data"`
+	Labels  map[string]string `json:"labels,omitempty"`
+	Replace bool              `json:"replace,omitempty"`
 }
 
 type SecretInspect struct {
@@ -2016,6 +2017,9 @@ func (p *PodmanCLI) CreateSecret(ctx context.Context, opts SecretCreateOptions) 
 		return "", fmt.Errorf("secret name is required")
 	}
 	args := []string{"secret", "create"}
+	if opts.Replace {
+		args = append(args, "--replace")
+	}
 	if opts.Driver != "" {
 		args = append(args, "--driver", opts.Driver)
 	}

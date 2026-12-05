@@ -17,39 +17,48 @@ ProCloud is designed around the core principle of **Sovereign Single-Node Simpli
 
 ## 📸 Screenshots & Web Console
 
-### 1. Overview Dashboard & Telemetry
+### 1. Enterprise Sovereign Sign-In & Overview Dashboard
+![ProCloud Login Screen](docs/images/procloud-login-screen.png)
 ![ProCloud Overview Dashboard](docs/images/procloud-overview-dashboard.png)
 
 ### 2. Real Interactive Container Terminal (Host-Native PTY via WebSockets)
 ![ProCloud Interactive Container Terminal](docs/images/procloud-container-terminal.png)
 
-### 3. Container Workloads & Podman Management
+### 3. Container Workloads & Live Streaming Image Pull
 ![ProCloud Container Workloads](docs/images/procloud-containers-list.png)
+![ProCloud Live Image Pull Progress](docs/images/procloud-image-pull-progress.png)
 
 ### 4. Cron Scheduler & Autonomous Background Jobs
 ![ProCloud Cron Scheduler](docs/images/procloud-cron-schedules.png)
 
-### 5. Load Balancer Real-Time Traffic & Error Monitoring
+### 5. Load Balancer Architecture Flow Diagram & Real-Time Metrics
+![ProCloud Load Balancer Flow Diagram](docs/images/procloud-lb-flow-diagram.png)
 ![ProCloud Load Balancer Metrics](docs/images/procloud-loadbalancer-metrics.png)
 
 ### 6. Live Embedded L4/L7 Listeners & Multi-Target Upstream Attachment
 ![ProCloud Load Balancer Live Listeners](docs/images/procloud-lb-live-listeners.png)
 ![ProCloud LB Target Attachment](docs/images/procloud-lb-attach-target.png)
 
-### 7. Database as a Service (DBaaS) & Real Query Executor
+### 7. Database as a Service (DBaaS), Architecture Flow & Provisioning Progress
 ![ProCloud DBaaS Clusters](docs/images/procloud-dbaas-clusters.png)
+![ProCloud DBaaS Architecture Flow Diagram](docs/images/procloud-dbaas-flow-diagram.png)
+![ProCloud DBaaS Provisioning Progress](docs/images/procloud-dbaas-provision-progress.png)
 ![ProCloud DBaaS Query Executor](docs/images/procloud-dbaas-query.png)
+![ProCloud DBaaS Themed Delete Modal](docs/images/procloud-dbaas-delete-modal.png)
 
-### 8. Integrated ProGit Git Service & Repository Code Browser
+### 8. Podman Secrets Vault & Automatic Database Password Storage
+![ProCloud Secrets Vault Auto DB Passwords](docs/images/procloud-secrets-vault.png)
+
+### 9. Integrated ProGit Git Service & Repository Code Browser
 ![ProCloud ProGit Git Service](docs/images/procloud-git-service.png)
 ![ProCloud ProGit Repository Browser](docs/images/procloud-git-repo-code.png)
 
-### 9. Image, Volume & Network Hierarchy Details
+### 10. Image, Volume & Network Hierarchy Details
 ![ProCloud Image Details](docs/images/procloud-image-details.png)
 ![ProCloud Volume Details](docs/images/procloud-volume-details.png)
 ![ProCloud Network Hierarchy](docs/images/procloud-network-hierarchy.png)
 
-### 10. Control Plane Over Native HTTPS / TLS
+### 11. Control Plane Over Native HTTPS / TLS
 ![ProCloud HTTPS Web Console](docs/images/procloud-https-console.png)
 
 ---
@@ -102,16 +111,21 @@ ProCloud is designed around the core principle of **Sovereign Single-Node Simpli
   - **Linux ARM64** (`linux/arm64` — aarch64)
 - Automated GitHub Actions release pipeline (`.github/workflows/release.yml`) and local builder (`make release` / `scripts/build-release.sh`).
 
-### 9. Live L4/L7 Load Balancer Proxy, Routing & Metrics
+### 9. Live L4/L7 Load Balancer Proxy, Routing, Flow Diagrams & Metrics
 - **Embedded Live Data Plane (`internal/loadbalancer/proxy.go`)**: Runs live HTTP, HTTPS (TLS), and L4 TCP stream proxy listeners alongside Nginx config synthesis, with socket status surfaced via `GET /api/v1/loadbalancers/{id}/proxy-status`.
-- **Multi-Target Upstreams**: Supports **Container**, **Pod**, **Managed Database (DBaaS)**, **NodePort** (`127.0.0.1:<port>` or published container/pod host ports), and **Custom IP** targets with weighted round-robin, least-connections, and IP-hash balancing.
+- **Dynamic SVG Flow Diagram (`renderLBTopologyFlow`)**: Interactive 4-stage Bezier diagram visualizing Edge VIP & DNS &rarr; Live Listeners & Sorted L7 Path/Host Rules &rarr; Backend Pools &rarr; Multi-Target Upstreams (**Container**, **Pod**, **Managed Database**, **NodePort**, **Custom IP**).
 - **L7 Path & Name-Based Routing**: Evaluates `PATH_PREFIX` (longest-match/priority order) and `HOST_HEADER` (exact and `*.domain` wildcard) policies, plus HTTP-to-HTTPS 301 redirects.
 - **Real-Time Telemetry Streaming**: Continuous live polling ticker (2s / 5s / 10s) monitoring total ingress requests, requests per second (RPS), active connections, 2xx/3xx/4xx/5xx distribution, upstream member health probes, live log stream, and synthetic traffic simulation (`POST /api/v1/loadbalancers/{id}/metrics/simulate`).
 
-### 10. Database as a Service (DBaaS)
+### 10. Database as a Service (DBaaS) & Automatic Secret Vault
 - **Supported Engines**: Provision managed **PostgreSQL**, **MySQL**, **MongoDB**, and **Redis** clusters in either **Single-Node** or **Multi-Node** topologies (`internal/dbaas/`).
-- **Cluster Operations**: Dynamic node scaling (`/api/v1/dbaas/clusters/{id}/scale`), replica promotion (`/nodes/{nid}/promote`), persistent Podman volume mounts, Podman Secret Vault encrypted credentials (`/credentials`), automated/manual snapshots (`/backups`), and automatic DNSaaS (`<name>.db.internal`) + L4 TCP Load Balancer provisioning.
-- **Query & Diagnostics Executor**: Execute real `psql`, `mysql`, `mongosh`, and `redis-cli` commands directly against the active primary node (`/api/v1/dbaas/clusters/{id}/query`) or via the Web Console Query & Diagnostics tab.
+- **Interactive Provisioning & Architecture Diagram**: Live multi-step provisioning progress tracker (`#dbaas-provision-progress-box`), in-theme delete confirmation modal, and a dynamic SVG cluster architecture & replication flow diagram (`renderDBArchitectureFlow`) mapping Client & Secret Vault &rarr; DNSaaS & L4 TCP Load Balancer &rarr; Primary/Replica Nodes &rarr; Persistent Podman Volumes.
+- **Automatic Database Password Secrets (`cmd/api/db_secrets.go`, `pkg/podman/db_credentials.go`)**: Automatically encrypts and stores both DBaaS cluster credentials (`dbaas-<cluster>-<engine>`) and standalone database container passwords (`db-<container>-<engine>`) inside Podman Secrets on creation, startup, and vault refresh.
+- **Cluster Operations**: Dynamic node scaling (`/api/v1/dbaas/clusters/{id}/scale`), replica promotion (`/nodes/{nid}/promote`), persistent Podman volume mounts, Secret Vault credential reveal (`/credentials`), automated/manual snapshots (`/backups`), and real `psql` / `mysql` / `mongosh` / `redis-cli` query execution (`/query`).
+
+### 11. Streaming OCI Image Pull & Container Fleet Filters
+- **Real-Time Streaming Image Pull (`POST /api/v1/images/pull`)**: Streams line-by-line `podman pull` progress percentage, stage indicator, terminal logs, and inline registry errors directly in the Web Console.
+- **Container Fleet Search & Filters**: Filter containers by search text, status, or resource tags cleanly alongside quick navigation from the Overview dashboard.
 
 ### 11. Integrated ProGit Git Service & Smart HTTP
 - **Native Git Hosting (`internal/gitservice/`)**: Self-hosted bare Git repositories stored cleanly alongside ProCloud with repository creation, upstream mirroring (`import_url`), online tree/blob browsing, web-based file commits, branch/commit management, webhooks, and Personal Access Tokens (`/api/v1/git/tokens`).

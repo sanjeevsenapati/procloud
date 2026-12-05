@@ -2102,6 +2102,10 @@
             0%, 100% { transform: scale(1); opacity: 0.6; }
             50% { transform: scale(1.15); opacity: 1; }
         }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
 
         /* Target Mode Toggle Cards */
         .wf-target-toggle-grid {
@@ -5921,7 +5925,7 @@
                                 <span>•</span>
                                 <span>Network: <code id="dbd-net-lbl">procloud-db-net</code></span>
                                 <span>•</span>
-                                <span>Secret: <code id="dbd-secret-lbl">-</code></span>
+                                <span>Secret: <code id="dbd-secret-lbl" style="cursor:pointer; color:var(--pg-blue-600); text-decoration:underline; text-underline-offset:2px;" title="Click to inspect database password in ProCloud Secrets Vault" onclick="openCurrentDBSecret()">-</code></span>
                             </div>
                         </div>
                     </div>
@@ -9024,10 +9028,31 @@ spec:
                         <span>Provision L4 TCP Load Balancer (LBaaS)</span>
                     </label>
                 </div>
+
+                <!-- Inline Provisioning Error Alert -->
+                <div id="dbaas-provision-error-box" style="display:none; margin-top:14px; background:#fff1f2; border:1px solid #fecdd3; color:#be123c; border-radius:8px; padding:10px 12px; font-size:12px; white-space:pre-wrap; word-break:break-word; max-height:120px; overflow-y:auto;"></div>
+
+                <!-- Live DBaaS Provisioning Progress Panel -->
+                <div id="dbaas-provision-progress-box" style="display:none; margin-top:14px; background:#f8fafc; border:1px solid #bfdbfe; border-radius:8px; padding:12px 14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <span id="dbaas-provision-spinner" style="width:14px; height:14px; border:2px solid #2563eb; border-top-color:transparent; border-radius:50%; display:inline-block; animation:spin 0.8s linear infinite; flex-shrink:0;"></span>
+                            <span id="dbaas-provision-stage" style="font-size:12px; font-weight:700; color:var(--pg-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Initializing cluster provisioning...</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                            <span id="dbaas-provision-elapsed" style="font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; color:var(--pg-text-secondary);">0.0s</span>
+                            <span id="dbaas-provision-status-pill" class="pill pill-blue" style="font-size:10px; padding:2px 7px;">PROVISIONING</span>
+                        </div>
+                    </div>
+                    <div style="height:8px; background:#e2e8f0; border-radius:9999px; overflow:hidden; margin-bottom:10px;">
+                        <div id="dbaas-provision-progress-bar" style="height:100%; width:12%; background:linear-gradient(90deg, #2563eb, #3b82f6); border-radius:9999px; transition:width 0.35s ease, background 0.25s ease;"></div>
+                    </div>
+                    <div id="dbaas-provision-steps" style="display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:11px; color:var(--pg-text-secondary);"></div>
+                </div>
             </div>
             <div class="modal-dialog-footer">
-                <button type="button" class="btn" onclick="closeModal('create-dbaas-cluster-modal')">Cancel</button>
-                <button type="button" class="btn btn-primary" onclick="submitCreateDBaaSCluster()">Provision Database Cluster</button>
+                <button type="button" id="dbaas-provision-cancel-btn" class="btn" onclick="closeModal('create-dbaas-cluster-modal')">Cancel</button>
+                <button type="button" id="dbaas-provision-submit-btn" class="btn btn-primary" onclick="submitCreateDBaaSCluster()">Provision Database Cluster</button>
             </div>
         </div>
     </div>
@@ -15649,9 +15674,16 @@ spec:
                 });
 
                 if (res.ok) {
+                    let createdData = null;
+                    try { createdData = await res.json(); } catch (_) {}
                     closeModal('run-container-modal');
                     fetchContainers();
-                    showToast('Container started successfully!', 'success');
+                    if (createdData && createdData.secret_name) {
+                        fetchSecrets();
+                        showToast(`Container started & database password saved to Secret '${createdData.secret_name}'`, 'success');
+                    } else {
+                        showToast('Container started successfully!', 'success');
+                    }
                 } else {
                     showToast('Failed to start container: ' + await res.text(), 'error');
                 }
@@ -22493,8 +22525,26 @@ spec:
             }).join('');
         }
 
+        let isProvisioningDBaaS = false;
+
+        function resetDBaaSProvisionModalState() {
+            isProvisioningDBaaS = false;
+            const errBox = document.getElementById('dbaas-provision-error-box');
+            const progBox = document.getElementById('dbaas-provision-progress-box');
+            const submitBtn = document.getElementById('dbaas-provision-submit-btn');
+            const cancelBtn = document.getElementById('dbaas-provision-cancel-btn');
+            if (errBox) { errBox.style.display = 'none'; errBox.innerText = ''; }
+            if (progBox) { progBox.style.display = 'none'; }
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Provision Database Cluster';
+            }
+            if (cancelBtn) cancelBtn.disabled = false;
+        }
+
         async function openCreateDBaaSModal(engine) {
             await loadDBaaSEngines();
+            resetDBaaSProvisionModalState();
             openModal('create-dbaas-cluster-modal');
             selectDBaaSEngine(engine || 'postgresql');
             selectDBaaSTopology('single');
@@ -22541,7 +22591,34 @@ spec:
             if (lbWrap) lbWrap.style.display = isMulti ? 'flex' : 'none';
         }
 
+        function renderDBaaSProvisionSteps(activeStepIdx, completed, failed) {
+            const steps = [
+                'Store credentials in Podman Secrets',
+                'Allocate volumes & bridge network',
+                'Pull image & start engine node(s)',
+                'Configure DNSaaS & LBaaS endpoints'
+            ];
+            const el = document.getElementById('dbaas-provision-steps');
+            if (!el) return;
+            el.innerHTML = steps.map((label, idx) => {
+                let icon = '○';
+                let color = 'var(--pg-text-muted)';
+                let weight = '500';
+                if (completed || idx < activeStepIdx) {
+                    icon = '✓';
+                    color = '#059669';
+                    weight = '600';
+                } else if (idx === activeStepIdx) {
+                    icon = failed ? '✕' : '●';
+                    color = failed ? '#be123c' : '#2563eb';
+                    weight = '700';
+                }
+                return `<div style="display:flex; align-items:center; gap:6px; color:${color}; font-weight:${weight};"><span>${icon}</span><span>${escapeHtml(label)}</span></div>`;
+            }).join('');
+        }
+
         async function submitCreateDBaaSCluster() {
+            if (isProvisioningDBaaS) return;
             const name = document.getElementById('new-db-name')?.value.trim();
             if (!name) { showToast('Cluster name is required', 'error'); return; }
             const version = document.getElementById('new-db-version')?.value || '';
@@ -22556,26 +22633,126 @@ spec:
             const enableLB = selectedDBTopology === 'multi-node' && !!document.getElementById('new-db-lb')?.checked;
             const labels = parseTagsStringToMap(document.getElementById('new-db-tags')?.value || '');
 
-            const res = await authFetch('/api/v1/dbaas/clusters', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name, engine: selectedDBEngine, version, topology: selectedDBTopology,
-                    node_count: nodeCount, database_name: databaseName, username, password,
-                    port, enable_dns: enableDNS, enable_lb: enableLB, labels
-                })
-            });
-            if (!res.ok) {
-                showToast('Failed creating database cluster: ' + await res.text(), 'error');
-                return;
+            const submitBtn = document.getElementById('dbaas-provision-submit-btn');
+            const cancelBtn = document.getElementById('dbaas-provision-cancel-btn');
+            const errBox = document.getElementById('dbaas-provision-error-box');
+            const progBox = document.getElementById('dbaas-provision-progress-box');
+            const progBar = document.getElementById('dbaas-provision-progress-bar');
+            const stageEl = document.getElementById('dbaas-provision-stage');
+            const elapsedEl = document.getElementById('dbaas-provision-elapsed');
+            const pillEl = document.getElementById('dbaas-provision-status-pill');
+            const spinnerEl = document.getElementById('dbaas-provision-spinner');
+
+            isProvisioningDBaaS = true;
+            if (errBox) { errBox.style.display = 'none'; errBox.innerText = ''; }
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span style="width:13px; height:13px; border:2px solid #ffffff; border-top-color:transparent; border-radius:50%; display:inline-block; animation:spin 0.8s linear infinite;"></span> <span>Provisioning Cluster...</span>';
             }
-            const created = await res.json();
-            closeModal('create-dbaas-cluster-modal');
-            document.getElementById('new-db-name').value = '';
-            document.getElementById('new-db-pass').value = '';
-            showToast(`Provisioned ${created.engine} (${created.topology}) cluster '${created.name}'`, 'success');
-            await fetchDBaaSClusters();
-            openDBClusterDetails(created.id);
+            if (cancelBtn) cancelBtn.disabled = true;
+            if (spinnerEl) spinnerEl.style.display = 'inline-block';
+            if (pillEl) { pillEl.className = 'pill pill-blue'; pillEl.innerText = 'PROVISIONING'; }
+            if (progBar) {
+                progBar.style.background = 'linear-gradient(90deg, #2563eb, #3b82f6)';
+                progBar.style.width = '18%';
+            }
+            if (stageEl) stageEl.innerText = `Provisioning ${selectedDBEngine} (${nodeCount} node${nodeCount > 1 ? 's' : ''}) '${name}'...`;
+            if (elapsedEl) elapsedEl.innerText = '0.0s';
+            renderDBaaSProvisionSteps(0, false, false);
+            if (progBox) {
+                progBox.style.display = 'block';
+                progBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            const startedAt = Date.now();
+            let activeStep = 0;
+            const stageMessages = [
+                `Storing secret credentials for '${name}'...`,
+                `Creating persistent Podman volume(s) & network...`,
+                `Pulling ${selectedDBEngine}:${version || 'latest'} & starting node container(s)...`,
+                `Configuring endpoints, health checks & DNS/LB...`
+            ];
+            const timerId = setInterval(() => {
+                const sec = (Date.now() - startedAt) / 1000;
+                if (elapsedEl) elapsedEl.innerText = `${sec.toFixed(1)}s`;
+                const nextStep = sec < 0.8 ? 0 : (sec < 2.0 ? 1 : (sec < 6.0 ? 2 : 3));
+                if (nextStep !== activeStep) {
+                    activeStep = nextStep;
+                    renderDBaaSProvisionSteps(activeStep, false, false);
+                    if (stageEl) stageEl.innerText = stageMessages[activeStep];
+                }
+                if (progBar) {
+                    const pct = Math.min(90, Math.round(18 + (1 - Math.exp(-sec / 5.5)) * 72));
+                    progBar.style.width = `${pct}%`;
+                }
+            }, 200);
+
+            try {
+                const res = await authFetch('/api/v1/dbaas/clusters', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name, engine: selectedDBEngine, version, topology: selectedDBTopology,
+                        node_count: nodeCount, database_name: databaseName, username, password,
+                        port, enable_dns: enableDNS, enable_lb: enableLB, labels
+                    })
+                });
+                clearInterval(timerId);
+                if (!res.ok) {
+                    const msg = (await res.text()) || `HTTP ${res.status}`;
+                    if (spinnerEl) spinnerEl.style.display = 'none';
+                    if (pillEl) { pillEl.className = 'pill pill-rose'; pillEl.innerText = 'FAILED'; }
+                    if (progBar) { progBar.style.background = '#e11d48'; }
+                    if (stageEl) stageEl.innerText = 'Database cluster provisioning failed';
+                    renderDBaaSProvisionSteps(activeStep, false, true);
+                    if (errBox) {
+                        errBox.innerText = msg;
+                        errBox.style.display = 'block';
+                    }
+                    showToast('Failed creating database cluster: ' + msg, 'error');
+                    return;
+                }
+
+                const created = await res.json();
+                if (spinnerEl) spinnerEl.style.display = 'none';
+                if (pillEl) { pillEl.className = 'pill pill-emerald'; pillEl.innerText = 'READY'; }
+                if (progBar) {
+                    progBar.style.background = 'linear-gradient(90deg, #059669, #10b981)';
+                    progBar.style.width = '100%';
+                }
+                if (stageEl) stageEl.innerText = `Cluster '${created.name}' is running!`;
+                renderDBaaSProvisionSteps(4, true, false);
+                await new Promise(r => setTimeout(r, 350));
+
+                closeModal('create-dbaas-cluster-modal');
+                resetDBaaSProvisionModalState();
+                document.getElementById('new-db-name').value = '';
+                document.getElementById('new-db-pass').value = '';
+                showToast(`Provisioned ${created.engine} (${created.topology}) cluster '${created.name}' (password saved in Secrets)`, 'success');
+                fetchSecrets();
+                await fetchDBaaSClusters();
+                openDBClusterDetails(created.id);
+            } catch (err) {
+                clearInterval(timerId);
+                const msg = err?.message || 'Unexpected error during provisioning';
+                if (spinnerEl) spinnerEl.style.display = 'none';
+                if (pillEl) { pillEl.className = 'pill pill-rose'; pillEl.innerText = 'ERROR'; }
+                if (progBar) { progBar.style.background = '#e11d48'; }
+                if (stageEl) stageEl.innerText = 'Provisioning request interrupted';
+                renderDBaaSProvisionSteps(activeStep, false, true);
+                if (errBox) {
+                    errBox.innerText = msg;
+                    errBox.style.display = 'block';
+                }
+                showToast('Failed creating database cluster: ' + msg, 'error');
+            } finally {
+                isProvisioningDBaaS = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Provision Database Cluster';
+                }
+                if (cancelBtn) cancelBtn.disabled = false;
+            }
         }
 
         async function openDBClusterDetails(id) {
@@ -22623,7 +22800,7 @@ spec:
                 <strong>Engine:</strong> ${escapeHtml(spec.display_name || c.engine)} (${escapeHtml(c.version)})<br>
                 <strong>Topology:</strong> ${c.topology === 'multi-node' ? escapeHtml(spec.multi_node_model || 'Multi-Node HA') : 'Standalone Single-Node Instance'}<br>
                 <strong>Active Nodes:</strong> ${c.node_count} container(s) with persistent Podman Volumes<br>
-                <strong>Secret Vault:</strong> Credentials encrypted in Podman Secret <code>${escapeHtml(c.secret_name)}</code>
+                <strong>Secret Vault:</strong> Credentials encrypted in Podman Secret <code style="cursor:pointer; color:var(--pg-blue-600); text-decoration:underline; text-underline-offset:2px;" onclick="openCurrentDBSecret()">${escapeHtml(c.secret_name)}</code>
             `;
             document.getElementById('dbd-spec-tags').innerHTML = renderTagBadges(c.labels, 10) || '<span style="font-size:12px; color:var(--pg-text-muted);">No user tags.</span>';
 
@@ -22827,6 +23004,14 @@ spec:
             `;
 
             drawArchFlowArrows('db-arch-flow-canvas', edges);
+        }
+
+        function openCurrentDBSecret() {
+            if (!currentDBCluster || !currentDBCluster.secret_name) {
+                showToast('No secret linked to this database cluster', 'warning');
+                return;
+            }
+            openInspectSecretModal(currentDBCluster.secret_name);
         }
 
         async function revealCurrentDBCredentials() {

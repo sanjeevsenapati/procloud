@@ -209,3 +209,43 @@ func TestDBaaSQueryExecutorAllEngines(t *testing.T) {
 		t.Fatalf("expected ok=false when cluster is stopped, got err=%v res=%+v", err, stoppedRes)
 	}
 }
+
+func TestDBaaSSyncMissingSecretsAndRecovery(t *testing.T) {
+	svc, rt, cleanup := setupTestDBaaS(t)
+	defer cleanup()
+	ctx := context.Background()
+
+	pg, err := svc.CreateCluster(ctx, protocol.CreateDBClusterRequest{
+		TenantID: "tnt-default",
+		Name:     "sync-pg",
+		Engine:   "postgresql",
+		Password: "CustomPGSecret99!",
+		Topology: "single",
+	}, "admin")
+	if err != nil {
+		t.Fatalf("CreateCluster failed: %v", err)
+	}
+
+	sec, err := rt.InspectSecret(ctx, pg.SecretName, true)
+	if err != nil || sec.SecretData != "CustomPGSecret99!" {
+		t.Fatalf("expected initial secret stored with custom password, got err=%v sec=%+v", err, sec)
+	}
+	if sec.Labels["type"] != "database-password" || sec.Labels["managed-by"] != "procloud-dbaas" {
+		t.Fatalf("unexpected secret labels: %+v", sec.Labels)
+	}
+
+	// Simulate missing secret (e.g., Podman reset or cluster created earlier without secret)
+	if err := rt.RemoveSecret(ctx, pg.SecretName); err != nil {
+		t.Fatalf("RemoveSecret failed: %v", err)
+	}
+
+	syncedCount, err := svc.SyncDatabaseSecrets(ctx)
+	if err != nil || syncedCount != 1 {
+		t.Fatalf("SyncDatabaseSecrets expected syncedCount=1, got count=%d err=%v", syncedCount, err)
+	}
+
+	restored, err := rt.InspectSecret(ctx, pg.SecretName, true)
+	if err != nil || restored.SecretData != "CustomPGSecret99!" {
+		t.Fatalf("expected SyncDatabaseSecrets to recover password from container env, got err=%v restored=%+v", err, restored)
+	}
+}

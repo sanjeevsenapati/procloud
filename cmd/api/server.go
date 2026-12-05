@@ -38,8 +38,8 @@ import (
 	"procloud.io/procloud/internal/vpc"
 	"procloud.io/procloud/internal/workflow"
 	"procloud.io/procloud/pkg/podman"
-	"procloud.io/procloud/pkg/quadlet"
 	"procloud.io/procloud/pkg/protocol"
+	"procloud.io/procloud/pkg/quadlet"
 	"procloud.io/procloud/web"
 )
 
@@ -68,10 +68,13 @@ type Server struct {
 	auditSvc      *audit.Service
 	runtime       podman.ContainerRuntime
 	builder       build.ImageBuilder
-	wfEngine      *workflow.Engine
-	tlsEnabled    bool
-	tlsPort       int
-	tlsCertPath   string
+	wfEngine               *workflow.Engine
+	tlsEnabled             bool
+	tlsPort                int
+	tlsCertPath            string
+	dbSecretSyncMu         sync.Mutex
+	syncedSecretContainers map[string]bool
+	deletedAutoSecrets     map[string]bool
 }
 
 func (s *Server) SetTLSStatus(enabled bool, port int, certPath string) {
@@ -256,6 +259,7 @@ func NewServer(
 	}
 
 	s.registerRoutes()
+	go s.syncAllDatabaseSecrets(context.Background())
 	return s
 }
 
@@ -808,13 +812,19 @@ func (s *Server) handleRunContainer(w http.ResponseWriter, r *http.Request) {
 
 	s.auditSvc.Log(r.Context(), actor, "CONTAINER_RUN", "Container", opts.Name, r.RemoteAddr, fmt.Sprintf("Started container %s with image %s (Org: %s)", opts.Name, opts.Image, tenantName))
 
-	respondJSON(w, http.StatusCreated, map[string]string{
+	resp := map[string]string{
 		"id":          ctrID,
 		"name":        opts.Name,
 		"tenant_id":   tenantID,
 		"tenant_name": tenantName,
 		"status":      "running",
-	})
+	}
+	if autoSecret := s.storeSecretForRunContainer(r.Context(), ctrID, opts, tenantID); autoSecret != "" {
+		resp["secret_name"] = autoSecret
+		s.auditSvc.Log(r.Context(), actor, "SECRET_CREATE", "Secret", autoSecret, r.RemoteAddr, fmt.Sprintf("Automatically stored database password secret %s for container %s", autoSecret, opts.Name))
+	}
+
+	respondJSON(w, http.StatusCreated, resp)
 }
 
 func (s *Server) handleInspectContainer(w http.ResponseWriter, r *http.Request) {
@@ -1843,6 +1853,7 @@ func (s *Server) handleRemovePodmanVolume(w http.ResponseWriter, r *http.Request
 // -------------------------------------------------------------
 
 func (s *Server) handleListPodmanSecrets(w http.ResponseWriter, r *http.Request) {
+	s.syncAllDatabaseSecrets(r.Context())
 	secrets, err := s.runtime.ListSecrets(r.Context())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -1905,9 +1916,14 @@ func (s *Server) handleInspectPodmanSecret(w http.ResponseWriter, r *http.Reques
 
 func (s *Server) handleRemovePodmanSecret(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
+	secMeta, _ := s.runtime.InspectSecret(r.Context(), id, false)
 	if err := s.runtime.RemoveSecret(r.Context(), id); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
+	}
+	s.markAutoSecretDeleted(id)
+	if secMeta != nil && secMeta.Name != "" {
+		s.markAutoSecretDeleted(secMeta.Name)
 	}
 
 	actor := "anonymous"

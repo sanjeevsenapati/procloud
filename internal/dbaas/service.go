@@ -286,21 +286,13 @@ func (s *Service) CreateCluster(ctx context.Context, req protocol.CreateDBCluste
 		basePort = s.allocateFreePort(ctx, spec.DefaultPort, nodeCount)
 	}
 
-	// Store password securely in ProCloud Secrets Engine
-	secretName := fmt.Sprintf("dbaas-%s-%s", name, spec.ID)
-	secretLabels := map[string]string{
-		"procloud.io/organization": tenantID,
-		"dbaas.cluster":            name,
-		"dbaas.engine":             spec.ID,
-	}
-	_, _ = s.runtime.CreateSecret(ctx, podman.SecretCreateOptions{
-		Name:   secretName,
-		Driver: "file",
-		Data:   password,
-		Labels: secretLabels,
-	})
-
 	clusterID := genID("db")
+
+	// Store password securely in ProCloud Secrets Engine (mandatory)
+	secretName := podman.SanitizeSecretName(fmt.Sprintf("dbaas-%s-%s", name, spec.ID))
+	if err := s.storeClusterSecret(ctx, name, clusterID, spec.ID, tenantID, username, secretName, password, true); err != nil {
+		return nil, fmt.Errorf("failed storing database password in ProCloud Secrets: %w", err)
+	}
 	labels := make(map[string]string)
 	for k, v := range req.Labels {
 		labels[k] = v
@@ -751,6 +743,7 @@ func (s *Service) ScaleCluster(ctx context.Context, id string, newCount int) (*p
 		return c, nil
 	}
 
+	_, _ = s.EnsureClusterSecret(ctx, c)
 	password := s.readClusterPassword(ctx, c)
 	primaryName := fmt.Sprintf("dbaas-%s-node-1", c.Name)
 	if len(c.Nodes) > 0 {
@@ -836,6 +829,135 @@ func (s *Service) DeleteCluster(ctx context.Context, id string, deleteVolumes bo
 	return s.repo.DeleteDBCluster(ctx, id)
 }
 
+func (s *Service) storeClusterSecret(
+	ctx context.Context,
+	clusterName, clusterID, engineID, tenantID, username, secretName, password string,
+	replace bool,
+) error {
+	if s.runtime == nil {
+		return fmt.Errorf("container runtime unavailable")
+	}
+	if strings.TrimSpace(secretName) == "" {
+		secretName = podman.SanitizeSecretName(fmt.Sprintf("dbaas-%s-%s", clusterName, engineID))
+	}
+	if tenantID == "" {
+		tenantID = "tnt-default"
+	}
+	labels := map[string]string{
+		"procloud.io/organization": tenantID,
+		"managed-by":               "procloud-dbaas",
+		"type":                     "database-password",
+		"dbaas.cluster":            clusterName,
+		"dbaas.cluster_id":         clusterID,
+		"dbaas.engine":             engineID,
+	}
+	if strings.TrimSpace(username) != "" {
+		labels["dbaas.username"] = username
+	}
+	_, err := s.runtime.CreateSecret(ctx, podman.SecretCreateOptions{
+		Name:    secretName,
+		Driver:  "file",
+		Data:    password,
+		Labels:  labels,
+		Replace: replace,
+	})
+	return err
+}
+
+func (s *Service) extractClusterContainerPassword(ctx context.Context, c *protocol.DBCluster) string {
+	if s.runtime == nil || c == nil {
+		return ""
+	}
+	for _, n := range c.Nodes {
+		insp, err := s.runtime.InspectContainer(ctx, n.Name)
+		if err != nil && n.ContainerID != "" {
+			insp, err = s.runtime.InspectContainer(ctx, n.ContainerID)
+		}
+		if err == nil && insp != nil {
+			if match, ok := podman.ExtractDBPasswordFromContainer(insp); ok && match.Password != "" {
+				return match.Password
+			}
+		}
+	}
+	return ""
+}
+
+// EnsureClusterSecret verifies that a DBaaS cluster's password is stored in Podman Secrets,
+// creating or backfilling it automatically when missing.
+func (s *Service) EnsureClusterSecret(ctx context.Context, c *protocol.DBCluster) (bool, error) {
+	if c == nil || s.runtime == nil {
+		return false, nil
+	}
+	spec, err := normalizeEngine(c.Engine)
+	engineID := c.Engine
+	if err == nil {
+		engineID = spec.ID
+	}
+	if strings.TrimSpace(c.SecretName) == "" {
+		c.SecretName = podman.SanitizeSecretName(fmt.Sprintf("dbaas-%s-%s", c.Name, engineID))
+		_ = s.repo.UpdateDBCluster(ctx, c)
+	}
+
+	if sec, err := s.runtime.InspectSecret(ctx, c.SecretName, true); err == nil && sec != nil && sec.SecretData != "" {
+		return false, nil
+	}
+
+	pw := s.extractClusterContainerPassword(ctx, c)
+	if pw == "" {
+		pw = genPassword()
+	}
+	if err := s.storeClusterSecret(ctx, c.Name, c.ID, engineID, c.TenantID, c.Username, c.SecretName, pw, true); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// SyncDatabaseSecrets ensures every persisted DBaaS cluster has its password saved in Podman Secrets.
+func (s *Service) SyncDatabaseSecrets(ctx context.Context) (int, error) {
+	if s.runtime == nil {
+		return 0, nil
+	}
+	clusters, err := s.repo.ListDBClusters(ctx, "")
+	if err != nil {
+		return 0, err
+	}
+	if len(clusters) == 0 {
+		return 0, nil
+	}
+
+	existing := make(map[string]bool)
+	if secs, err := s.runtime.ListSecrets(ctx); err == nil {
+		for _, sec := range secs {
+			if sec != nil && sec.Name != "" {
+				existing[sec.Name] = true
+			}
+		}
+	}
+
+	synced := 0
+	var firstErr error
+	for _, c := range clusters {
+		if c == nil {
+			continue
+		}
+		if c.SecretName != "" && existing[c.SecretName] {
+			continue
+		}
+		created, err := s.EnsureClusterSecret(ctx, c)
+		if err != nil {
+			if firstErr == nil {
+				firstErr = err
+			}
+			continue
+		}
+		if created {
+			synced++
+			existing[c.SecretName] = true
+		}
+	}
+	return synced, firstErr
+}
+
 func (s *Service) readClusterPassword(ctx context.Context, c *protocol.DBCluster) string {
 	if c.SecretName != "" {
 		if sec, err := s.runtime.InspectSecret(ctx, c.SecretName, true); err == nil && sec != nil && sec.SecretData != "" {
@@ -855,6 +977,7 @@ func (s *Service) RevealCredentials(ctx context.Context, id string) (map[string]
 	if err != nil {
 		return nil, err
 	}
+	_, _ = s.EnsureClusterSecret(ctx, c)
 	pw := s.readClusterPassword(ctx, c)
 	uri := formatURI(spec, c.Username, pw, "localhost", c.Port, c.DatabaseName)
 	readURI := ""
