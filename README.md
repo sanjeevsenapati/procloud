@@ -32,6 +32,26 @@ ProCloud is designed around the core principle of **Sovereign Single-Node Simpli
 ### 5. Load Balancer Real-Time Traffic & Error Monitoring
 ![ProCloud Load Balancer Metrics](docs/images/procloud-loadbalancer-metrics.png)
 
+### 6. Live Embedded L4/L7 Listeners & Multi-Target Upstream Attachment
+![ProCloud Load Balancer Live Listeners](docs/images/procloud-lb-live-listeners.png)
+![ProCloud LB Target Attachment](docs/images/procloud-lb-attach-target.png)
+
+### 7. Database as a Service (DBaaS) & Real Query Executor
+![ProCloud DBaaS Clusters](docs/images/procloud-dbaas-clusters.png)
+![ProCloud DBaaS Query Executor](docs/images/procloud-dbaas-query.png)
+
+### 8. Integrated ProGit Git Service & Repository Code Browser
+![ProCloud ProGit Git Service](docs/images/procloud-git-service.png)
+![ProCloud ProGit Repository Browser](docs/images/procloud-git-repo-code.png)
+
+### 9. Image, Volume & Network Hierarchy Details
+![ProCloud Image Details](docs/images/procloud-image-details.png)
+![ProCloud Volume Details](docs/images/procloud-volume-details.png)
+![ProCloud Network Hierarchy](docs/images/procloud-network-hierarchy.png)
+
+### 10. Control Plane Over Native HTTPS / TLS
+![ProCloud HTTPS Web Console](docs/images/procloud-https-console.png)
+
 ---
 
 ## 🚀 Key Enhancements Added
@@ -151,7 +171,12 @@ procloud/
 
 ## ⚡ Quick Start
 
-### 1. Build the Platform
+### 1. One-Line Install (macOS & Linux)
+```bash
+curl -fsSL https://procloud.co.in/install.sh | bash
+```
+
+### 2. Build from Source
 ```bash
 go build -o bin/procloud ./cmd/api
 go build -o bin/procloud-worker ./cmd/worker
