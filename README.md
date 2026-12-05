@@ -5,6 +5,13 @@ This branch (`docs`) hosts the official **ProCloud Documentation** published via
 ## Live Documentation
 Visit the live documentation at: **`https://sanjeevsenapati.github.io/procloud/`**
 
+## Quick Install
+```bash
+curl -fsSL https://procloud.co.in/install.sh | bash
+# or directly from GitHub raw docs branch:
+curl -fsSL https://raw.githubusercontent.com/sanjeevsenapati/procloud/docs/install.sh | bash
+```
+
 ## GitHub Pages Configuration
 To serve this documentation on GitHub Pages:
 1. Go to your repository **Settings** -> **Pages**.

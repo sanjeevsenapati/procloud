@@ -661,11 +661,24 @@
                 <h3 class="doc-h3">1. Prerequisites</h3>
                 <ul style="padding-left: 20px; color: var(--pg-text-secondary); margin-bottom: 16px;">
                     <li><strong>Operating System:</strong> Linux (Debian, Ubuntu, Fedora, RHEL) or macOS (with Podman Machine)</li>
-                    <li><strong>Go Toolchain:</strong> Go 1.22+ installed</li>
                     <li><strong>Container Runtime:</strong> Podman 4.5+ or 5.0+ installed and accessible in <code class="inline-code">$PATH</code></li>
+                    <li><strong>Go Toolchain:</strong> Optional &mdash; only required when building from source (<code class="inline-code">Go 1.22+</code>)</li>
                 </ul>
 
-                <h3 class="doc-h3">2. Clone &amp; Compile</h3>
+                <h3 class="doc-h3">2. One-Line Curl Installer (Recommended)</h3>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span class="code-title">Terminal &mdash; Install Prebuilt Binary + Checksum Verification</span>
+                        <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre class="code-block">curl -fsSL https://procloud.co.in/install.sh | bash
+
+# Optional: install as Linux systemd service or compile from source
+curl -fsSL https://procloud.co.in/install.sh | bash -s -- --systemd
+curl -fsSL https://procloud.co.in/install.sh | bash -s -- --from-source</pre>
+                </div>
+
+                <h3 class="doc-h3">3. Manual Clone &amp; Compile</h3>
                 <div class="code-container">
                     <div class="code-header">
                         <span class="code-title">Terminal &mdash; Build Binary</span>
@@ -676,21 +689,22 @@ cd procloud
 go build -o bin/procloud ./cmd/api</pre>
                 </div>
 
-                <h3 class="doc-h3">3. Launch Control Plane</h3>
+                <h3 class="doc-h3">4. Launch Control Plane</h3>
                 <div class="code-container">
                     <div class="code-header">
-                        <span class="code-title">Terminal &mdash; Start ProCloud</span>
+                        <span class="code-title">Terminal &mdash; Start ProCloud (HTTPS + HTTP)</span>
                         <button class="code-copy-btn" onclick="copyCode(this)">Copy</button>
                     </div>
-                    <pre class="code-block">./bin/procloud -port 8080 -db procloud.db</pre>
+                    <pre class="code-block">procloud -port 8080 -tls-port 8443 -db procloud.db</pre>
                 </div>
 
                 <div class="callout callout-tip">
-                    <strong>Default Credentials:</strong><br>
-                    Upon first boot, ProCloud automatically applies SQLite database migrations and creates the primary Support Administrator account:<br>
+                    <strong>Default Credentials &amp; HTTPS Access:</strong><br>
+                    Upon first boot, ProCloud automatically applies SQLite database migrations, provisions an ECDSA SAN TLS certificate (<code class="inline-code">certs/procloud-server.crt</code>), and creates the primary Support Administrator account:<br>
+                    &bull; <strong>HTTPS Console:</strong> <code class="inline-code">https://localhost:8443</code><br>
+                    &bull; <strong>HTTP Console:</strong> <code class="inline-code">http://localhost:8080</code><br>
                     &bull; <strong>Username:</strong> <code class="inline-code">admin</code><br>
-                    &bull; <strong>Password:</strong> <code class="inline-code">admin123</code><br>
-                    Access the Web Console at <code class="inline-code">http://localhost:8080</code>.
+                    &bull; <strong>Password:</strong> <code class="inline-code">admin123</code>
                 </div>
             </section>
 
