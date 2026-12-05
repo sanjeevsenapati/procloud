@@ -619,7 +619,15 @@
                     <img src="images/procloud-overview-dashboard.png" alt="ProCloud Sovereign Cloud Overview Dashboard" loading="lazy">
                     <div class="doc-screenshot-caption">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <span>Fig 1.1: ProCloud Web Console &mdash; Live Sovereign Cloud Telemetry &amp; Node Resource Monitoring</span>
+                        <span>Fig 1.1: ProCloud Web Console &mdash; Overview Telemetry, Quick Actions &amp; Hover-Reveal Platform Versions</span>
+                    </div>
+                </div>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-login-screen.png" alt="ProCloud Enterprise Sovereign Sign-In Screen" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 1.1b: Enterprise Sovereign Cloud Sign-In Console with RBAC Credential Governance</span>
                     </div>
                 </div>
 
@@ -941,7 +949,15 @@ spec:
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="18" height="6" x="3" y="3" rx="2"/><rect width="18" height="6" x="3" y="15" rx="2"/><circle cx="7" cy="18" r="1"/><circle cx="12" cy="18" r="1"/><circle cx="17" cy="18" r="1"/><path d="M7 6v3a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V6"/></svg>
                     <span>Load Balancers &amp; SSL/TLS Termination</span>
                 </h2>
-                <p class="doc-p">High-performance embedded Layer 4 (TCP) and Layer 7 (HTTP/HTTPS) reverse proxying with live runtime listeners, weighted round-robin / least-connections / IP-hash balancing, multi-target resolution (Container, Pod, Managed Database, NodePort, Custom IP), and automated SSL management.</p>
+                <p class="doc-p">High-performance embedded Layer 4 (TCP) and Layer 7 (HTTP/HTTPS) reverse proxying with live runtime listeners, dynamic 4-stage architecture flow visualization, weighted round-robin / least-connections / IP-hash balancing, multi-target resolution (Container, Pod, Managed Database, NodePort, Custom IP), and automated SSL management.</p>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-lb-flow-diagram.png" alt="ProCloud Load Balancer Dynamic Architecture Flow Diagram" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 6.0: Load Balancer Flow Diagram &mdash; Live Edge VIP &rarr; Listeners &amp; L7 Path/Host Rules &rarr; Backend Pools &rarr; Attached Targets</span>
+                    </div>
+                </div>
 
                 <div class="doc-screenshot-frame">
                     <img src="images/procloud-lb-live-listeners.png" alt="ProCloud Load Balancer Live Listeners and L7 Routing" loading="lazy">
@@ -1027,7 +1043,15 @@ spec:
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
                     <span>OCI Images, Storage Volumes &amp; Resource Tags</span>
                 </h2>
-                <p class="doc-p">Dedicated inspection pages for OCI container images (digest, architecture, exposed ports, layer history, env/config) and persistent volumes (host mountpaths, attached containers, labels), unified with platform-wide resource tagging and global tag search (<code class="inline-code">key:value</code>).</p>
+                <p class="doc-p">Real-time streaming OCI image pulls with progress bars, terminal logs, and inline registry error alerts, plus dedicated inspection pages for OCI container images (digest, architecture, exposed ports, layer history, env/config) and persistent volumes (host mountpaths, attached containers, labels), unified with platform-wide resource tagging (<code class="inline-code">key:value</code>).</p>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-image-pull-progress.png" alt="ProCloud Streaming OCI Image Pull Progress &amp; Logs" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 7.0: Live Streaming Image Pull Progress &mdash; Real-Time Percentage, Status Stage, and Podman Pull Terminal Output</span>
+                    </div>
+                </div>
 
                 <div class="doc-screenshot-frame">
                     <img src="images/procloud-image-details.png" alt="ProCloud Image Details &amp; Inspection Page" loading="lazy">
@@ -1088,10 +1112,34 @@ spec:
                 </div>
 
                 <div class="doc-screenshot-frame">
+                    <img src="images/procloud-dbaas-flow-diagram.png" alt="ProCloud DBaaS Cluster Architecture &amp; Replication Flow Diagram" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 9.2: DBaaS Architecture Flow Diagram &mdash; Client &amp; Secrets Vault &rarr; DNSaaS &amp; L4 LB &rarr; Primary/Replica Replication &rarr; Volumes</span>
+                    </div>
+                </div>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-dbaas-provision-progress.png" alt="ProCloud DBaaS Live Provisioning Progress Modal" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 9.3: Interactive DBaaS Cluster Provisioning Progress &mdash; Live Elapsed Timer, Stage Bar, and 4-Step Verification</span>
+                    </div>
+                </div>
+
+                <div class="doc-screenshot-frame">
                     <img src="images/procloud-dbaas-query.png" alt="ProCloud DBaaS Real PostgreSQL Query Executor" loading="lazy">
                     <div class="doc-screenshot-caption">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <span>Fig 9.2: DBaaS Query &amp; Diagnostics Executor &mdash; Running Live SQL (<code class="inline-code">psql</code>), <code class="inline-code">mysql</code>, <code class="inline-code">mongosh</code>, and <code class="inline-code">redis-cli</code> Inside the Primary Node</span>
+                        <span>Fig 9.4: DBaaS Query &amp; Diagnostics Executor &mdash; Running Live SQL (<code class="inline-code">psql</code>), <code class="inline-code">mysql</code>, <code class="inline-code">mongosh</code>, and <code class="inline-code">redis-cli</code> Inside the Primary Node</span>
+                    </div>
+                </div>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-dbaas-delete-modal.png" alt="ProCloud DBaaS In-Theme Confirmation Modal" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 9.5: Sovereign UI Cascade Delete Dialog &mdash; In-Theme Cluster, Container, Volume &amp; Secret Cleanup Confirmation</span>
                     </div>
                 </div>
             </section>
@@ -1119,7 +1167,15 @@ spec:
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.5"/></svg>
                     <span>Secrets Vault</span>
                 </h2>
-                <p class="doc-p">Secure encrypted storage for API keys, passwords, database credentials, and TLS certificates. Secrets can be mounted as environment variables or injected as memory-backed files inside container workloads.</p>
+                <p class="doc-p">Secure encrypted storage for API keys, TLS certificates, and <strong>automatically captured database passwords</strong> across both managed DBaaS clusters (<code class="inline-code">dbaas-&lt;cluster&gt;-&lt;engine&gt;</code>) and standalone database containers (<code class="inline-code">db-&lt;container&gt;-&lt;engine&gt;</code>). Secrets can be inspected with RBAC reveal auditing, mounted as environment variables, or injected as memory-backed files inside container workloads.</p>
+
+                <div class="doc-screenshot-frame">
+                    <img src="images/procloud-secrets-vault.png" alt="ProCloud Podman Secrets Vault Auto-Stored Database Passwords" loading="lazy">
+                    <div class="doc-screenshot-caption">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Fig 11.1: Podman Secrets Vault &mdash; Automatic Encryption &amp; Tagging of DBaaS Cluster and Database Container Passwords</span>
+                    </div>
+                </div>
             </section>
 
             <!-- SECTION 9: CRON SCHEDULES & JOBS -->
